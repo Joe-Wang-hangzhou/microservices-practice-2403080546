@@ -6,6 +6,20 @@ spring:
     service-registry:
       auto-registration:
         enabled: false
+    discovery:
+      reactive:
+        enabled: false
+    loadbalancer:
+      cache:
+        enabled: false
+      retry:
+        enabled: false
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 500
+            read-timeout: 500
   datasource:
     url: jdbc:h2:mem:loan;MODE=MySQL;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver

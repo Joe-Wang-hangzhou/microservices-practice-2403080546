@@ -1,104 +1,258 @@
 package com.zjgsu.wch.loan;
-import com.zjgsu.wch.loan.service.*;
-import com.zjgsu.wch.loan.repository.LoanRepository;
-import com.zjgsu.wch.loan.exception.BusinessException;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
+
+import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import com.zjgsu.wch.loan.exception.BusinessException;
+import com.zjgsu.wch.loan.repository.LoanRepository;
+import com.zjgsu.wch.loan.service.LoanService;
+import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.client.DefaultServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.junit.jupiter.api.*;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
+
 @SpringBootTest
 class LoanServiceTest {
-    static HttpServer remote;
-    static AtomicInteger readerStatus=new AtomicInteger(200),bookStatus=new AtomicInteger(200),bookCalls=new AtomicInteger();
+    private static final ExecutorService SERVER_POOL = Executors.newCachedThreadPool();
+    private static final HttpServer readerServer;
+    private static final HttpServer bookServer1;
+    private static final HttpServer bookServer2;
+
+    private static final AtomicInteger readerStatus = new AtomicInteger(200);
+    private static final AtomicBoolean readerActive = new AtomicBoolean(true);
+    private static final AtomicLong readerDelayMs = new AtomicLong(0);
+
+    private static final AtomicInteger bookStatus = new AtomicInteger(200);
+    private static final AtomicLong bookDelayMs = new AtomicLong(0);
+    private static final AtomicInteger book1Calls = new AtomicInteger();
+    private static final AtomicInteger book2Calls = new AtomicInteger();
+
     static {
         try {
-            remote=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
-            remote.createContext("/api/readers/",exchange -> {
-                byte[] body="{\"id\":1,\"name\":\"reader\",\"active\":true}".getBytes(StandardCharsets.UTF_8);
-                exchange.getResponseHeaders().set("Content-Type","application/json");
-                exchange.sendResponseHeaders(readerStatus.get(),body.length); exchange.getResponseBody().write(body); exchange.close();
-            });
-            remote.createContext("/api/copies/",exchange -> {
-                bookCalls.incrementAndGet();
-                byte[] body="{\"id\":1,\"bookId\":1,\"borrowed\":true}".getBytes(StandardCharsets.UTF_8);
-                exchange.getResponseHeaders().set("Content-Type","application/json");
-                exchange.sendResponseHeaders(bookStatus.get(),body.length); exchange.getResponseBody().write(body); exchange.close();
-            });
-            remote.start();
-        } catch(Exception ex) { throw new RuntimeException(ex); }
-    }
-    @MockitoBean DiscoveryClient discovery;
-    @Autowired LoanService service;
-    @Autowired LoanRepository repository;
-    @BeforeEach void reset() {
-        repository.deleteAll(); readerStatus.set(200);bookStatus.set(200);bookCalls.set(0);
-        for (String name : List.of("reader-service", "book-service")) {
-            when(discovery.getInstances(name)).thenReturn(List.of(
-                new DefaultServiceInstance(name+"-test",name,"127.0.0.1",remote.getAddress().getPort(),false)));
+            readerServer = createReaderServer();
+            bookServer1 = createBookServer("book-service-1", book1Calls);
+            bookServer2 = createBookServer("book-service-2", book2Calls);
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
         }
     }
-    @AfterAll static void stop() { remote.stop(0); }
-    @Test void borrowsAndReturnsThroughRealHttp() {
-        var loan=service.borrow(1L,1L);
+
+    private static HttpServer createReaderServer() throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.setExecutor(SERVER_POOL);
+        server.createContext("/api/readers/", exchange -> {
+            drainRequest(exchange);
+            sleepIfNeeded(readerDelayMs.get());
+            byte[] body = ("{\"id\":1,\"name\":\"reader\",\"active\":" + readerActive.get() + "}")
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.sendResponseHeaders(readerStatus.get(), body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        server.start();
+        return server;
+    }
+
+    private static HttpServer createBookServer(String instanceId, AtomicInteger counter) throws IOException {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.setExecutor(SERVER_POOL);
+        server.createContext("/api/copies/", exchange -> {
+            drainRequest(exchange);
+            counter.incrementAndGet();
+            sleepIfNeeded(bookDelayMs.get());
+            byte[] body = "{\"id\":1,\"bookId\":1,\"borrowed\":true}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.getResponseHeaders().set("X-Service-Instance", instanceId);
+            exchange.sendResponseHeaders(bookStatus.get(), body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        server.start();
+        return server;
+    }
+
+    private static void drainRequest(HttpExchange exchange) throws IOException {
+        exchange.getRequestBody().readAllBytes();
+    }
+
+    private static void sleepIfNeeded(long delayMs) {
+        if (delayMs > 0) {
+            try {
+                Thread.sleep(delayMs);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    @MockitoBean
+    DiscoveryClient discovery;
+
+    @Autowired
+    LoanService service;
+
+    @Autowired
+    LoanRepository repository;
+
+    @BeforeEach
+    void reset() {
+        repository.deleteAll();
+        readerStatus.set(200);
+        readerActive.set(true);
+        readerDelayMs.set(0);
+        bookStatus.set(200);
+        bookDelayMs.set(0);
+        book1Calls.set(0);
+        book2Calls.set(0);
+
+        when(discovery.getInstances("reader-service")).thenReturn(List.of(
+                new DefaultServiceInstance(
+                        "reader-1", "reader-service", "127.0.0.1", readerServer.getAddress().getPort(), false)));
+        when(discovery.getInstances("book-service")).thenReturn(List.of(
+                new DefaultServiceInstance(
+                        "book-1", "book-service", "127.0.0.1", bookServer1.getAddress().getPort(), false),
+                new DefaultServiceInstance(
+                        "book-2", "book-service", "127.0.0.1", bookServer2.getAddress().getPort(), false)));
+    }
+
+    @AfterAll
+    static void stop() {
+        readerServer.stop(0);
+        bookServer1.stop(0);
+        bookServer2.stop(0);
+        SERVER_POOL.shutdownNow();
+    }
+
+    @Test
+    void borrowsAndReturnsThroughOpenFeignWithLoadBalancing() {
+        var loan = service.borrow(1L, 1L);
         assertThat(repository.count()).isEqualTo(1);
         assertThat(service.returnBook(loan.id).returnedAt).isNotNull();
-        assertThat(bookCalls.get()).isEqualTo(2);
+        assertThat(book1Calls.get()).isEqualTo(1);
+        assertThat(book2Calls.get()).isEqualTo(1);
     }
-    @Test void missingReaderStopsBeforeBookMutation() {
+
+    @Test
+    void missingReaderStopsBeforeBookMutation() {
         readerStatus.set(404);
-        assertThatThrownBy(() -> service.borrow(999L,1L)).isInstanceOfSatisfying(BusinessException.class,
-            ex -> assertThat(ex.getStatus().value()).isEqualTo(404));
-        assertThat(repository.count()).isZero(); assertThat(bookCalls.get()).isZero();
-    }
-    @Test void unavailableBookDoesNotWriteLoan() {
-        bookStatus.set(503);
-        assertThatThrownBy(() -> service.borrow(1L,1L)).isInstanceOfSatisfying(BusinessException.class,
-            ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+        assertThatThrownBy(() -> service.borrow(999L, 1L)).isInstanceOfSatisfying(
+                BusinessException.class, ex -> assertThat(ex.getStatus().value()).isEqualTo(404));
         assertThat(repository.count()).isZero();
+        assertThat(book1Calls.get() + book2Calls.get()).isZero();
     }
-    @Test void connectionRefusedReturns503() {
-        when(discovery.getInstances("reader-service")).thenReturn(List.of(
-            new DefaultServiceInstance("unavailable","reader-service","127.0.0.1",1,false)));
-        var client=new LibraryClient(discovery,200,200);
-        assertThatThrownBy(() -> client.validateReader(1L)).isInstanceOfSatisfying(BusinessException.class,
-            ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+
+    @Test
+    void inactiveReaderReturns409AndStopsBeforeBookMutation() {
+        readerActive.set(false);
+        assertThatThrownBy(() -> service.borrow(1L, 1L)).isInstanceOfSatisfying(
+                BusinessException.class, ex -> assertThat(ex.getStatus().value()).isEqualTo(409));
+        assertThat(repository.count()).isZero();
+        assertThat(book1Calls.get() + book2Calls.get()).isZero();
     }
-    @Test void missingCopyDoesNotWriteLoan() {
+
+    @Test
+    void missingCopyReturns404AndDoesNotWriteLoan() {
         bookStatus.set(404);
-        assertThatThrownBy(() -> service.borrow(1L,999L)).isInstanceOf(BusinessException.class);
+        assertThatThrownBy(() -> service.borrow(1L, 999L)).isInstanceOfSatisfying(
+                BusinessException.class, ex -> assertThat(ex.getStatus().value()).isEqualTo(404));
         assertThat(repository.count()).isZero();
     }
-    @Test void noReaderInstancesStopsBeforeBookMutation() {
+
+    @Test
+    void conflictingCopyReturns409AndDoesNotWriteLoan() {
+        bookStatus.set(409);
+        assertThatThrownBy(() -> service.borrow(1L, 1L)).isInstanceOfSatisfying(
+                BusinessException.class, ex -> assertThat(ex.getStatus().value()).isEqualTo(409));
+        assertThat(repository.count()).isZero();
+    }
+
+    @Test
+    void unavailableBookReturns503AndDoesNotWriteLoan() {
+        bookStatus.set(503);
+        assertThatThrownBy(() -> service.borrow(1L, 1L)).isInstanceOfSatisfying(
+                BusinessException.class, ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+        assertThat(repository.count()).isZero();
+    }
+
+    @Test
+    void noReaderInstancesReturns503AndStopsBeforeBookMutation() {
         when(discovery.getInstances("reader-service")).thenReturn(List.of());
-        assertThatThrownBy(() -> service.borrow(1L,1L)).isInstanceOfSatisfying(BusinessException.class,
-            ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+        assertThatThrownBy(() -> service.borrow(1L, 1L)).isInstanceOfSatisfying(
+                BusinessException.class,
+                ex -> {
+                    assertThat(ex.getStatus().value()).isEqualTo(503);
+                    assertThat(ex.getMessage()).contains("无可用实例");
+                });
         assertThat(repository.count()).isZero();
-        assertThat(bookCalls.get()).isZero();
+        assertThat(book1Calls.get() + book2Calls.get()).isZero();
     }
-    @Test void noBookInstancesDoesNotWriteLoan() {
+
+    @Test
+    void noBookInstancesReturns503AndDoesNotWriteLoan() {
         when(discovery.getInstances("book-service")).thenReturn(List.of());
-        assertThatThrownBy(() -> service.borrow(1L,1L)).isInstanceOfSatisfying(BusinessException.class,
-            ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+        assertThatThrownBy(() -> service.borrow(1L, 1L)).isInstanceOfSatisfying(
+                BusinessException.class,
+                ex -> {
+                    assertThat(ex.getStatus().value()).isEqualTo(503);
+                    assertThat(ex.getMessage()).contains("无可用实例");
+                });
         assertThat(repository.count()).isZero();
     }
-    @Test void resolvesAgainAfterDependencyDisappearsAndRecovers() {
-        var loan=service.borrow(1L,1L);
+
+    @Test
+    void connectionRefusedReturns503AndDoesNotWriteLoan() {
+        when(discovery.getInstances("reader-service")).thenReturn(List.of(
+                new DefaultServiceInstance("unavailable", "reader-service", "127.0.0.1", 1, false)));
+        assertThatThrownBy(() -> service.borrow(1L, 1L)).isInstanceOfSatisfying(
+                BusinessException.class, ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+        assertThat(repository.count()).isZero();
+    }
+
+    @Test
+    void writeTimeoutReturns503WithUnknownOutcomeMessageAndNoRetry() {
+        when(discovery.getInstances("book-service")).thenReturn(List.of(
+                new DefaultServiceInstance(
+                        "book-1", "book-service", "127.0.0.1", bookServer1.getAddress().getPort(), false)));
+        bookDelayMs.set(800);
+        assertThatThrownBy(() -> service.borrow(1L, 1L)).isInstanceOfSatisfying(
+                BusinessException.class,
+                ex -> {
+                    assertThat(ex.getStatus().value()).isEqualTo(503);
+                    assertThat(ex.getMessage()).contains("超时").contains("未知");
+                });
+        assertThat(repository.count()).isZero();
+        assertThat(book1Calls.get()).isEqualTo(1);
+    }
+
+    @Test
+    void recoversAfterBookServiceInstancesReturn() {
+        var loan = service.borrow(1L, 1L);
         when(discovery.getInstances("book-service")).thenReturn(List.of());
-        assertThatThrownBy(() -> service.returnBook(loan.id)).isInstanceOfSatisfying(BusinessException.class,
-            ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+        assertThatThrownBy(() -> service.returnBook(loan.id)).isInstanceOfSatisfying(
+                BusinessException.class, ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
         assertThat(repository.findById(loan.id).orElseThrow().returnedAt).isNull();
         when(discovery.getInstances("book-service")).thenReturn(List.of(
-            new DefaultServiceInstance("recovered","book-service","127.0.0.1",remote.getAddress().getPort(),false)));
+                new DefaultServiceInstance(
+                        "book-1", "book-service", "127.0.0.1", bookServer1.getAddress().getPort(), false),
+                new DefaultServiceInstance(
+                        "book-2", "book-service", "127.0.0.1", bookServer2.getAddress().getPort(), false)));
         assertThat(service.returnBook(loan.id).returnedAt).isNotNull();
-        verify(discovery,times(3)).getInstances("book-service");
     }
 }

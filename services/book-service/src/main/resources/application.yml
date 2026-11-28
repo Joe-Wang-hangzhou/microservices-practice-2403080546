@@ -24,3 +24,5 @@ management:
     web:
       exposure:
         include: health,info
+app:
+  instance-id: ${INSTANCE_ID:${HOSTNAME:book-service-local}}

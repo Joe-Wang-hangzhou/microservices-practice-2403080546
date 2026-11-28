@@ -1,6 +1,47 @@
 # 图书借阅系统
 
-本项目是“微服务开发与实践”课程持续演进的图书借阅项目，沿用原仓库。当前完成第七周服务注册与发现：三个业务服务注册到 Nacos，借阅与归还通过 DiscoveryClient 发现实例并发送 HTTP 请求。
+本项目是“微服务开发与实践”课程持续演进的图书借阅项目，沿用原仓库。当前已完成第八周服务通信与负载均衡：`loan-service` 通过 OpenFeign + Spring Cloud LoadBalancer 按服务名调用 `reader-service` 与双实例 `book-service`。
+
+## 第八周：服务通信与负载均衡
+
+跨服务调用链路图与边界说明见 [服务间通信设计](docs/service-communication.md)，微服务设计见 [微服务设计](docs/microservices-design.md)，本周实现与实测结果见 [第八周记录](docs/homework/week-08/index.md)。
+
+### 启动与验证
+
+环境准备同第七周（`.env` 保留本地密码与 Nacos 凭据；首次部署前已初始化 Nacos 管理员）。根目录 [compose.yaml](compose.yaml) 已增加 `book-service-2`（宿主机端口 `18089`，`INSTANCE_ID=book-service-2`），与 `book-service`（宿主机端口 `18087`，`INSTANCE_ID=book-service-1`）共同以 `book-service` 注册到 Nacos：
+
+```bash
+# 构建并启动全部服务（含两个 book-service 实例）
+docker compose up -d --build
+docker compose ps
+
+# 查看 Nacos 注册实例（book-service 应显示 2 个 healthy 实例）
+python3 scripts/nacos_admin.py list
+
+# 从仓库根目录运行第八周端到端验证（含借还、双实例负载均衡验证、404、依赖不可用 503 与恢复）
+bash scripts/e2e-test.sh
+```
+
+| 用途 | 宿主机端口 | 容器端口 / 实例标识 |
+| --- | --- | --- |
+| Nacos 3 控制台 | 18080 | 8080 |
+| Nacos HTTP API | 18848 | 8848；业务容器使用 `nacos:8848` |
+| Nacos SDK gRPC | 19848 | 9848 |
+| reader-service | 18086 | 8080 |
+| book-service (实例 1) | 18087 | 8080 / `book-service-1` |
+| book-service-2 (实例 2) | 18089 | 8080 / `book-service-2` |
+| loan-service | 18088 | 8080 |
+
+端到端验证同时检查响应头 `X-Book-Service-Instance` 与两个图书实例容器的 `InstanceIdentityFilter` 日志，确保跨服务调用真实命中 `book-service-1` 与 `book-service-2`。停止环境请用 `docker compose down`，不要加 `-v`。
+
+### 各服务单元测试
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 25)
+(cd services/reader-service && ./mvnw test)
+(cd services/book-service && ./mvnw test)
+(cd services/loan-service && ./mvnw test)
+```
 
 ## 第七周：服务注册与发现
 

@@ -88,14 +88,15 @@ if '--unavailable' in sys.argv:
     c2=next(c for c in request(book,'/api/copies') if c['bookId']==b2['id'])
     before=count()
     wait_instances('book-service',True)
+    book_services=[s for s in ('book-service','book-service-2') if s in config['services']]
     try:
-        subprocess.run(['docker','compose','stop','book-service'],check=True)
+        subprocess.run(['docker','compose','stop',*book_services],check=True)
         wait_instances('book-service',False)
         request(loan,'/api/loans','POST',{'readerId':r2['id'],'copyId':c2['id']},503)
         assert count()==before
         print('UNAVAILABLE: HTTP 503; loan rows unchanged')
     finally:
-        subprocess.run(['docker','compose','start','book-service'],check=True)
+        subprocess.run(['docker','compose','start',*book_services],check=True)
     for attempt in range(90):
         try:
             assert request(book,'/actuator/health')['status']=='UP';break

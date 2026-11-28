@@ -1,54 +1,125 @@
 package com.zjgsu.wch.loan.service;
+
+import com.zjgsu.wch.loan.client.BookFeignClient;
+import com.zjgsu.wch.loan.client.ReaderFeignClient;
 import com.zjgsu.wch.loan.exception.BusinessException;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cloud.client.discovery.DiscoveryClient;
+import feign.FeignException;
+import feign.RetryableException;
+import java.net.SocketTimeoutException;
+import java.net.http.HttpTimeoutException;
+import java.util.Locale;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.*;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.*;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+/**
+ * Wraps OpenFeign client calls with clear HTTP error translation and instance tracking.
+ */
 @Component
 public class LibraryClient {
     private static final Logger log = LoggerFactory.getLogger(LibraryClient.class);
-    private final RestTemplate http;
-    private final DiscoveryClient discovery;
-    public record ReaderView(Long id,String name,boolean active) {}
-    public record CopyView(Long id,Long bookId,boolean borrowed) {}
-    public LibraryClient(DiscoveryClient discovery,
-                         @Value("${dependencies.connect-timeout-ms:2000}") int connectTimeout,
-                         @Value("${dependencies.read-timeout-ms:3000}") int readTimeout) {
-        this.discovery=discovery;
-        SimpleClientHttpRequestFactory factory=new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(connectTimeout); factory.setReadTimeout(readTimeout);
-        this.http=new RestTemplate(factory);
+    private final ReaderFeignClient readerClient;
+    private final BookFeignClient bookClient;
+
+    public LibraryClient(ReaderFeignClient readerClient, BookFeignClient bookClient) {
+        this.readerClient = readerClient;
+        this.bookClient = bookClient;
     }
+
     public void validateReader(Long id) {
-        ReaderView reader=request("reader-service","/api/readers/"+id,HttpMethod.GET,ReaderView.class);
-        if(reader==null || !reader.active()) throw new BusinessException(HttpStatus.CONFLICT,"读者不可借阅");
+        ReaderFeignClient.ReaderView reader = execute(
+                "reader-service",
+                "读者不存在",
+                "读者状态冲突",
+                false,
+                () -> readerClient.findReader(id));
+        log.info("Feign GET reader-service /api/readers/{} -> active={}", id, reader != null && reader.active());
+        if (reader == null || !reader.active()) {
+            throw new BusinessException(HttpStatus.CONFLICT, "读者不可借阅");
+        }
     }
-    public void borrowCopy(Long id) { request("book-service","/api/copies/"+id+"/borrow",HttpMethod.POST,CopyView.class); }
-    public void returnCopy(Long id) { request("book-service","/api/copies/"+id+"/return",HttpMethod.POST,CopyView.class); }
-    private <T> T request(String serviceName,String path,HttpMethod method,Class<T> type) {
-        // Resolve on every request so subsequent operations see current discovery results.
-        final java.util.List<org.springframework.cloud.client.ServiceInstance> instances;
+
+    public void borrowCopy(Long id) {
+        ResponseEntity<BookFeignClient.CopyView> response = execute(
+                "book-service",
+                "馆藏副本不存在",
+                "副本状态冲突，无法完成操作",
+                true,
+                () -> bookClient.borrowCopy(id));
+        handleBookResponse(id, "borrow", response);
+    }
+
+    public void returnCopy(Long id) {
+        ResponseEntity<BookFeignClient.CopyView> response = execute(
+                "book-service",
+                "馆藏副本不存在",
+                "副本状态冲突，无法完成操作",
+                true,
+                () -> bookClient.returnCopy(id));
+        handleBookResponse(id, "return", response);
+    }
+
+    private void handleBookResponse(Long copyId, String action, ResponseEntity<BookFeignClient.CopyView> response) {
+        String instanceId = response.getHeaders().getFirst("X-Service-Instance");
+        log.info("Feign POST book-service /api/copies/{}/{} -> instance={}", copyId, action, instanceId);
+        if (instanceId != null && !instanceId.isBlank()
+                && RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attrs
+                && attrs.getResponse() != null) {
+            attrs.getResponse().setHeader("X-Book-Service-Instance", instanceId);
+        }
+    }
+
+    private <T> T execute(
+            String serviceName,
+            String notFoundMessage,
+            String conflictMessage,
+            boolean writeOp,
+            Supplier<T> call) {
         try {
-            instances = discovery.getInstances(serviceName);
-        } catch (RuntimeException ex) {
-            throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE,"服务发现失败："+serviceName);
+            return call.get();
+        } catch (RetryableException ex) {
+            if (isTimeout(ex)) {
+                String message = writeOp
+                        ? "调用 " + serviceName + " 超时，远端写操作结果可能未知"
+                        : "调用 " + serviceName + " 超时";
+                throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, message);
+            }
+            throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, "依赖服务不可用：" + serviceName);
+        } catch (FeignException ex) {
+            int status = ex.status();
+            if (status == 404) {
+                throw new BusinessException(HttpStatus.NOT_FOUND, notFoundMessage);
+            }
+            if (status == 409) {
+                throw new BusinessException(HttpStatus.CONFLICT, conflictMessage);
+            }
+            if (status == 503 && ex.contentUTF8().contains("Load balancer does not contain an instance")) {
+                throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, "依赖服务无可用实例：" + serviceName);
+            }
+            if (status == 503 || status >= 500 || status <= 0) {
+                throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE, "依赖服务不可用或响应异常：" + serviceName);
+            }
+            throw new BusinessException(HttpStatus.BAD_GATEWAY, "依赖服务拒绝请求：" + serviceName);
         }
-        if (instances.isEmpty()) {
-            throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE,"依赖服务无可用实例："+serviceName);
+    }
+
+    private static boolean isTimeout(Throwable throwable) {
+        Throwable current = throwable;
+        while (current != null) {
+            if (current instanceof SocketTimeoutException || current instanceof HttpTimeoutException) {
+                return true;
+            }
+            String message = current.getMessage();
+            if (message != null && message.toLowerCase(Locale.ROOT).contains("timed out")) {
+                return true;
+            }
+            current = current.getCause();
         }
-        var uri = instances.getFirst().getUri().resolve(path);
-        log.info("Discovery HTTP {} {} -> {}", method, serviceName, uri);
-        try { return http.exchange(uri,method,HttpEntity.EMPTY,type).getBody(); }
-        catch(HttpClientErrorException ex) {
-            if(ex.getStatusCode().value()==404) throw new BusinessException(HttpStatus.NOT_FOUND,"依赖资源不存在");
-            if(ex.getStatusCode().value()==409) throw new BusinessException(HttpStatus.CONFLICT,"依赖资源状态冲突");
-            throw new BusinessException(HttpStatus.BAD_GATEWAY,"依赖服务拒绝请求");
-        } catch(RestClientException ex) {
-            throw new BusinessException(HttpStatus.SERVICE_UNAVAILABLE,"依赖服务不可用或调用超时");
-        }
+        return false;
     }
 }
