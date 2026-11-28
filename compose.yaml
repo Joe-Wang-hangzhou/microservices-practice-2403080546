@@ -1,5 +1,33 @@
+# Keep the original project name to preserve existing database volumes.
 name: library-week05
 services:
+  nacos:
+    image: nacos/nacos-server:v3.2.4
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "true"
+      NACOS_AUTH_ADMIN_ENABLE: "true"
+      NACOS_AUTH_CONSOLE_ENABLE: "true"
+      NACOS_AUTH_TOKEN: ${NACOS_AUTH_TOKEN:?Set NACOS_AUTH_TOKEN in .env}
+      NACOS_AUTH_IDENTITY_KEY: ${NACOS_AUTH_IDENTITY_KEY:?Set NACOS_AUTH_IDENTITY_KEY in .env}
+      NACOS_AUTH_IDENTITY_VALUE: ${NACOS_AUTH_IDENTITY_VALUE:?Set NACOS_AUTH_IDENTITY_VALUE in .env}
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+      JVM_XMN: 128m
+    ports:
+      - "127.0.0.1:${NACOS_CONSOLE_PORT:-18080}:8080"
+      - "127.0.0.1:${NACOS_HTTP_PORT:-18848}:8848"
+      - "127.0.0.1:${NACOS_GRPC_PORT:-19848}:9848"
+    volumes:
+      - nacos_data:/home/nacos/data
+      - nacos_logs:/home/nacos/logs
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8848/nacos/v3/admin/core/state/readiness"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
   reader-db:
     image: mysql:8.4.11
     environment:
@@ -17,16 +45,23 @@ services:
       retries: 30
       start_period: 30s
   reader-service:
-    image: library-reader:week06
+    image: library-reader:week07
     build: ./services/reader-service
     ports:
       - "${READER_PORT:-18086}:8080"
     environment:
       SERVER_PORT: 8080
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?Initialize Nacos with NACOS_PASSWORD from .env}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-LIBRARY_GROUP}
       DB_URL: jdbc:mysql://reader-db:3306/reader_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_USER: reader
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     depends_on:
+      nacos:
+        condition: service_healthy
       reader-db:
         condition: service_healthy
     networks: [backend]
@@ -47,16 +82,23 @@ services:
       retries: 30
       start_period: 30s
   book-service:
-    image: library-book:week06
+    image: library-book:week07
     build: ./services/book-service
     ports:
       - "${BOOK_PORT:-18087}:8080"
     environment:
       SERVER_PORT: 8080
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?Initialize Nacos with NACOS_PASSWORD from .env}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-LIBRARY_GROUP}
       DB_URL: jdbc:mysql://book-db:3306/book_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_USER: book
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     depends_on:
+      nacos:
+        condition: service_healthy
       book-db:
         condition: service_healthy
     networks: [backend]
@@ -77,24 +119,31 @@ services:
       retries: 30
       start_period: 30s
   loan-service:
-    image: library-loan:week06
+    image: library-loan:week07
     build: ./services/loan-service
     ports:
       - "${LOAN_PORT:-18088}:8080"
     environment:
       SERVER_PORT: 8080
+      NACOS_SERVER_ADDR: nacos:8848
+      NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
+      NACOS_PASSWORD: ${NACOS_PASSWORD:?Initialize Nacos with NACOS_PASSWORD from .env}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-LIBRARY_GROUP}
       DB_URL: jdbc:mysql://loan-db:3306/loan_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_USER: loan
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
-      READER_SERVICE_URL: http://reader-service:8080
-      BOOK_SERVICE_URL: http://book-service:8080
       CONNECT_TIMEOUT_MS: 2000
       READ_TIMEOUT_MS: 3000
     depends_on:
+      nacos:
+        condition: service_healthy
       loan-db:
         condition: service_healthy
     networks: [backend]
 volumes:
+  nacos_data:
+  nacos_logs:
   reader_data:
   book_data:
   loan_data:

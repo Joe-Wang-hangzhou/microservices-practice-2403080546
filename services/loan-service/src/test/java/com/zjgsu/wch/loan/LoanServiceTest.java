@@ -6,12 +6,15 @@ import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.List;
+import org.springframework.cloud.client.DefaultServiceInstance;
+import org.springframework.cloud.client.discovery.DiscoveryClient;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
 @SpringBootTest
 class LoanServiceTest {
     static HttpServer remote;
@@ -33,13 +36,16 @@ class LoanServiceTest {
             remote.start();
         } catch(Exception ex) { throw new RuntimeException(ex); }
     }
-    @DynamicPropertySource static void urls(DynamicPropertyRegistry registry) {
-        registry.add("dependencies.reader-url",() -> "http://127.0.0.1:"+remote.getAddress().getPort());
-        registry.add("dependencies.book-url",() -> "http://127.0.0.1:"+remote.getAddress().getPort());
-    }
+    @MockitoBean DiscoveryClient discovery;
     @Autowired LoanService service;
     @Autowired LoanRepository repository;
-    @BeforeEach void reset() { repository.deleteAll(); readerStatus.set(200);bookStatus.set(200);bookCalls.set(0); }
+    @BeforeEach void reset() {
+        repository.deleteAll(); readerStatus.set(200);bookStatus.set(200);bookCalls.set(0);
+        for (String name : List.of("reader-service", "book-service")) {
+            when(discovery.getInstances(name)).thenReturn(List.of(
+                new DefaultServiceInstance(name+"-test",name,"127.0.0.1",remote.getAddress().getPort(),false)));
+        }
+    }
     @AfterAll static void stop() { remote.stop(0); }
     @Test void borrowsAndReturnsThroughRealHttp() {
         var loan=service.borrow(1L,1L);
@@ -60,7 +66,9 @@ class LoanServiceTest {
         assertThat(repository.count()).isZero();
     }
     @Test void connectionRefusedReturns503() {
-        var client=new LibraryClient("http://127.0.0.1:1","http://127.0.0.1:1",200,200);
+        when(discovery.getInstances("reader-service")).thenReturn(List.of(
+            new DefaultServiceInstance("unavailable","reader-service","127.0.0.1",1,false)));
+        var client=new LibraryClient(discovery,200,200);
         assertThatThrownBy(() -> client.validateReader(1L)).isInstanceOfSatisfying(BusinessException.class,
             ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
     }
@@ -68,5 +76,29 @@ class LoanServiceTest {
         bookStatus.set(404);
         assertThatThrownBy(() -> service.borrow(1L,999L)).isInstanceOf(BusinessException.class);
         assertThat(repository.count()).isZero();
+    }
+    @Test void noReaderInstancesStopsBeforeBookMutation() {
+        when(discovery.getInstances("reader-service")).thenReturn(List.of());
+        assertThatThrownBy(() -> service.borrow(1L,1L)).isInstanceOfSatisfying(BusinessException.class,
+            ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+        assertThat(repository.count()).isZero();
+        assertThat(bookCalls.get()).isZero();
+    }
+    @Test void noBookInstancesDoesNotWriteLoan() {
+        when(discovery.getInstances("book-service")).thenReturn(List.of());
+        assertThatThrownBy(() -> service.borrow(1L,1L)).isInstanceOfSatisfying(BusinessException.class,
+            ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+        assertThat(repository.count()).isZero();
+    }
+    @Test void resolvesAgainAfterDependencyDisappearsAndRecovers() {
+        var loan=service.borrow(1L,1L);
+        when(discovery.getInstances("book-service")).thenReturn(List.of());
+        assertThatThrownBy(() -> service.returnBook(loan.id)).isInstanceOfSatisfying(BusinessException.class,
+            ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+        assertThat(repository.findById(loan.id).orElseThrow().returnedAt).isNull();
+        when(discovery.getInstances("book-service")).thenReturn(List.of(
+            new DefaultServiceInstance("recovered","book-service","127.0.0.1",remote.getAddress().getPort(),false)));
+        assertThat(service.returnBook(loan.id).returnedAt).isNotNull();
+        verify(discovery,times(3)).getInstances("book-service");
     }
 }

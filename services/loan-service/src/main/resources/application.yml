@@ -3,6 +3,14 @@ server:
 spring:
   application:
     name: loan-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:LIBRARY_GROUP}
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/loan_db}
     username: ${DB_USER:loan}
@@ -17,7 +25,5 @@ management:
       exposure:
         include: health,info
 dependencies:
-  reader-url: ${READER_SERVICE_URL:http://localhost:18086}
-  book-url: ${BOOK_SERVICE_URL:http://localhost:18087}
   connect-timeout-ms: ${CONNECT_TIMEOUT_MS:2000}
   read-timeout-ms: ${READ_TIMEOUT_MS:3000}

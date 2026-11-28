@@ -1,41 +1,89 @@
 # 图书借阅系统
 
-本项目是“微服务开发与实践”课程持续演进的唯一项目，复用第一次作业创建的公开仓库。系统围绕图书、读者、借阅、预约和罚款管理展开，先规划并实现单体应用，再根据课程进度逐步加入数据库持久化和微服务能力。
+本项目是“微服务开发与实践”课程持续演进的图书借阅项目，沿用原仓库。当前完成第七周服务注册与发现：三个业务服务注册到 Nacos，借阅与归还通过 DiscoveryClient 发现实例并发送 HTTP 请求。
 
-> 当前阶段：第六周微服务拆分。保留 monolith/，新增 reader-service、book-service、loan-service；预约、罚款和权限仍是后续规划。
+## 第七周：服务注册与发现
 
-## 第六周：微服务拆分
+服务设计见 [微服务设计](docs/microservices-design.md)，本周实现与实测结果见 [第七周记录](docs/homework/week-07/index.md)。
 
-设计见 [服务拆分设计](docs/microservices-design.md)，操作及实测结果见 [第六周记录](docs/homework/week-06/index.md)。
+### 首次初始化与启动
+
+需要 Docker Compose 与 Python 3。本机运行 Maven 测试另需 JDK 25。
 
 ```bash
-# 在仓库根目录执行；已有 .env 时保留，不要覆盖
-cp .env.example .env
-# 首次使用请将 .env 中的两个密码占位符改为自己的本地密码
-# 只需 Docker Compose，镜像构建中执行 Maven 测试
+# 从仓库根目录执行；已有 .env 时保留，不要覆盖
+cp -n .env.example .env
+```
+
+编辑本地 `.env`：将 DB_PASSWORD、MYSQL_ROOT_PASSWORD、NACOS_PASSWORD、NACOS_AUTH_TOKEN、NACOS_AUTH_IDENTITY_VALUE 的占位值换成自己的值。已使用过数据库时保留原密码。NACOS_USERNAME 使用 `nacos`；Token 密钥可用 `openssl rand -base64 48` 生成，identity value 可用 `openssl rand -hex 24` 生成。密钥只保存在被 Git 忽略的 `.env`，不要在截图中展示。
+
+```bash
+# 第一次只启动 Nacos；等待 STATUS 显示 healthy
+# 若 Docker Desktop 未启动，可先执行 docker desktop start
+ docker compose up -d nacos
+ docker compose ps nacos
+# 仅首次初始化执行；从 Compose 配置读取密码，输出不含密码或 Token
+ python3 scripts/nacos_admin.py init
+# 管理员初始化完成后再启动业务服务与数据库；构建时会执行各服务测试
  docker compose up -d --build
  docker compose ps
- ./scripts/smoke-test.sh
- # 附加验证依赖宕机，会短暂停止 book-service，并自动重新启动
- ./scripts/smoke-test.sh --unavailable
+ python3 scripts/nacos_admin.py list
+ bash scripts/smoke-test.sh
 ```
 
-主机端口：读者 18086、图书 18087、借阅 18088。容器内部通过 reader-service:8080、book-service:8080 通信。每个服务提供 /actuator/health，使用自己的数据库、账号和命名卷。
+已经初始化的环境只需 `docker compose up -d --build`，无需重新初始化管理员。`init` 失败时检查 Nacos 是否 healthy、是否已经初始化，以及 `.env` 是否与持久化的密码一致，不要删除数据卷来重置密码。
 
-本机 Java 25 / Maven 测试（H2，无需 MySQL）：
+控制台：`http://localhost:18080/`。使用 `.env` 中的 Nacos 账号密码登录，选择默认 public 命名空间和 `LIBRARY_GROUP`。运行 `python3 scripts/nacos_admin.py list` 可在终端查看服务列表、实例 IP/端口和健康标志，无需输出凭据。
+
+| 用途 | 宿主机端口 | 容器端口 / 地址 |
+| --- | --- | --- |
+| Nacos 3 控制台 | 18080 | 8080 |
+| Nacos HTTP API | 18848 | 8848；业务容器使用 `nacos:8848` |
+| Nacos SDK gRPC | 19848 | 9848 |
+| reader-service | 18086 | 8080 |
+| book-service | 18087 | 8080 |
+| loan-service | 18088 | 8080 |
+
+Nacos 三个发布端口仅绑定 `127.0.0.1`，不暴露到公网。采用 18848/19848 避免本机既有 8848/9848 冲突；本机 SDK 的 gRPC 端口须为 HTTP 端口 + 1000。控制台独立使用 8080，不能使用旧的 `8848/nacos` 控制台地址。`.env` 可调整发布端口，脚本读取 Compose 实际映射。
+
+Nacos 使用独立的 `nacos_data` 和 `nacos_logs` 命名卷；三个 MySQL 保留原有独立卷、数据库、账号与数据归属。Compose 项目名继续使用 `library-week05`，目的是沿用既有数据库卷，名称不表示当前作业周次。停止环境用 `docker compose down`，不要加 `-v`。
+
+### 服务发现与异常验证
+
+三个服务分别以 `reader-service`、`book-service`、`loan-service` 注册；默认命名空间为 public，分组为 `LIBRARY_GROUP`，与课堂选课系统的 COURSE_GROUP 分开。服务端地址、账号、密码、namespace 和 group 都通过环境变量注入。如改用自定义命名空间，先在 Nacos 创建，再把实际 Namespace ID 填入 `NACOS_NAMESPACE`。
+
+`POST /api/loans` 先发现 reader-service 校验读者，再发现 book-service 借出副本，最后保存借阅记录；归还同样发现 book-service。每个 HTTP 操作重新查询 DiscoveryClient 的当前实例，选第一个实例的 URI 发送请求，日志中的 `Discovery HTTP` 会显示实际地址。已移除 READER_SERVICE_URL / BOOK_SERVICE_URL 等固定依赖地址。连接超时 2000ms、读取超时 3000ms；无实例、连接失败、超时或依赖服务错误返回 503，资源不存在保留 404，业务冲突保留 409，失败不绕过校验保存本地记录。
 
 ```bash
-mvn -f services/reader-service/pom.xml test
-mvn -f services/book-service/pom.xml test
-mvn -f services/loan-service/pom.xml test
+# 检查实际控制台地址、三个服务的实例和健康接口，以及正常借阅/归还/404/409
+bash scripts/smoke-test.sh
+# 额外停止 book-service，验证实例消失、503、记录数不变，再恢复并验证借阅 201
+# 该命令会创建演示数据，成功后归还演示副本；停止依赖后会在 finally 中重新启动
+bash scripts/smoke-test.sh --unavailable
+# 查看真实的发现地址和 HTTP 路径
+ docker compose logs --no-color loan-service | grep 'Discovery HTTP'
 ```
 
-也可在每个工程目录执行 `./mvnw test`。本机分别运行时设置 DB_URL、DB_USER、DB_PASSWORD，再执行 `./mvnw spring-boot:run`；默认端口和依赖地址见各 application.yml。
+脚本任一检查失败返回非零，正常全部通过返回 0。它不会把“控制台可打开”当成业务调用成功。完整请求体、状态码和数据变化会输出到终端。Nacos API 查询只用于验证；业务服务直接通过 DiscoveryClient 寻址，不依赖该 Python 工具。
 
-API：读者 POST /api/readers、GET /api/readers/{id}；图书 POST/GET /api/books、GET /api/copies、GET /api/copies/{id}；借阅 POST/GET /api/loans、GET /api/loans/{id}、POST /api/loans/{id}/return。创建借阅传 readerId 和 copyId。完整可重复请求由 smoke-test.sh 自动生成并校验。
+### 各服务测试
 
-停止使用 `docker compose down`，保留卷；不要加 `-v`。第五周单体编排保存为 compose.week05.yaml，历史操作须使用 `docker compose -f compose.week05.yaml ...`。根目录 compose.yaml 现用于第六周。
+测试使用 H2，关闭 Nacos Discovery 和自动注册；借阅测试模拟 DiscoveryClient 返回的实例，并使用本地随机端口 HTTP stub，不连接真实 Nacos、MySQL 或其他业务服务。
 
+```bash
+# macOS 如默认 JDK 不是 25，先执行
+export JAVA_HOME=$(/usr/libexec/java_home -v 25)
+# 从根目录进入每个服务运行；括号使当前终端目录保持不变
+(cd services/reader-service && ./mvnw test)
+(cd services/book-service && ./mvnw test)
+(cd services/loan-service && ./mvnw test)
+```
+
+依赖采用 Spring Boot 4.0.8、Spring Cloud BOM 2025.1.0、Spring Cloud Alibaba BOM 2025.1.0.0；Nacos Client 由 Alibaba BOM 管理（解析版本 3.1.1），不单独覆盖。只引入 Discovery Starter，没有引入 Config Starter。该组合已通过构建与运行验证。
+
+SDK 连接存活表示客户端与注册中心可通信；Nacos 实例状态反映注册和可用实例；Actuator `/actuator/health` 反映应用及数据库等健康指标。三者不能互相替代，也不能假设 Actuator DOWN 会自动摘除 Nacos 实例。服务发现不消除跨服务写操作部分成功的事务窗口，本周不引入自动补偿或分布式事务。
+
+API、业务规则和原数据归属保留；预约、罚款、认证仍为后续规划。第六周历史记录见 [第六周记录](docs/homework/week-06/index.md)，第五周单体编排保留在 `compose.week05.yaml`。
 
 ## 第五周：Docker 容器化
 

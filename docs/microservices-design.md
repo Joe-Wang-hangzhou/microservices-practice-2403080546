@@ -1,4 +1,4 @@
-# 第六周：图书借阅系统微服务拆分设计
+# 图书借阅系统微服务设计（第七周）
 
 ## 单体到服务的映射
 
@@ -16,7 +16,7 @@
 
 图书服务将书目与馆藏副本放在同一边界内，因为创建书目同时新增副本，两者存在本地生命周期关系，可使用同库外键。借阅记录独立归借阅服务，跨服务仅保存 Long 类型的 readerId、copyId，不建立跨库外键，不直接读取其他库。每个服务使用单独 MySQL 容器、数据库及非 root 账号，只被授予本库权限。
 
-三个工程均有自己的 pom.xml、src/、配置、Controller、Service 和测试，均提供 `/actuator/health`。根目录 compose.yaml 编排三个应用和三个数据库，每库独立命名卷。
+三个工程均有自己的 pom.xml、src/、配置、Controller、Service 和测试，均提供 `/actuator/health`。根目录 compose.yaml 编排 Nacos 3.2.4、三个应用和三个数据库，每库独立命名卷，Nacos 数据也单独持久化。
 
 ## HTTP 调用与事务边界
 
@@ -26,7 +26,7 @@
 4. 远端成功后，借阅服务保存本地 loans，返回 201。
 5. 归还时先调用图书服务 `/api/copies/{id}/return`，再更新 loans.returnedAt。
 
-地址在 application.yml 中配置，通过 READER_SERVICE_URL、BOOK_SERVICE_URL 覆盖；连接超时 2000ms、读取超时 3000ms，均可通过环境变量覆盖。缺失资源返回 404，状态冲突返回 409，连接失败、超时或依赖 5xx 返回 503；不会捕获错误后跳过校验并继续写入本地记录。
+第七周由 DiscoveryClient 每次按 reader-service / book-service 获取当前实例，使用实例 URI 和原业务路径调用；地址不再通过 READER_SERVICE_URL、BOOK_SERVICE_URL 固定配置。三个服务注册到 Nacos 默认 public 命名空间、LIBRARY_GROUP；注册中心地址和凭据通过环境变量注入。无实例明确返回 503；连接超时 2000ms、读取超时 3000ms，均可通过环境变量覆盖。缺失资源返回 404，状态冲突返回 409，连接失败、超时或依赖 5xx 返回 503；不会捕获错误后跳过校验并继续写入本地记录。
 
 远端修改副本成功、本地保存借阅失败时，可能出现副本已借出而无借阅记录的窗口。归还同样存在副本已释放、本地记录未归还的窗口；读取超时也可能发生远端已提交但响应丢失。`@Transactional` 只能回滚当前服务本地库，无法撤销已提交的 HTTP 操作。本周仅验证顺序流程和基本失败处理，不实现分布式原子事务、补偿或消息机制；也不宣称已解决并发抢借与重试幂等问题。
 
@@ -34,6 +34,10 @@
 
 ```mermaid
 flowchart LR
+    Nacos[Nacos 3.2.4 / LIBRARY_GROUP]
+    Reader -. 注册 .-> Nacos
+    Book -. 注册 .-> Nacos
+    Loan -. 注册与发现 .-> Nacos
     Client[客户端 / smoke-test.sh] --> Reader[reader-service :18086]
     Client --> Book[book-service :18087]
     Client --> Loan[loan-service :18088]

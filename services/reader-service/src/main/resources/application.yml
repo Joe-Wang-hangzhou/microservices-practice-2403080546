@@ -3,6 +3,14 @@ server:
 spring:
   application:
     name: reader-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:}
+        namespace: ${NACOS_NAMESPACE:}
+        group: ${NACOS_GROUP:LIBRARY_GROUP}
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/reader_db}
     username: ${DB_USER:reader}
