@@ -39,3 +39,7 @@ management:
 logging:
   level:
     com.zjgsu.wch.loan.client: DEBUG
+app:
+  internal:
+    token: ${INTERNAL_SERVICE_TOKEN:}
+    enforce: ${INTERNAL_TRUST_ENFORCE:true}

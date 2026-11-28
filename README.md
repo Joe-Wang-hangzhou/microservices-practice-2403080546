@@ -1,6 +1,57 @@
 # 图书借阅系统
 
-本项目是“微服务开发与实践”课程持续演进的图书借阅项目，沿用原仓库。当前已完成第八周服务通信与负载均衡：`loan-service` 通过 OpenFeign + Spring Cloud LoadBalancer 按服务名调用 `reader-service` 与双实例 `book-service`。
+本项目是“微服务开发与实践”课程持续演进的图书借阅项目，沿用原仓库。当前已完成第九周 **API 网关与认证授权**：新增 `gateway-service` 作为统一对外入口（端口 `8080`），在 `reader-service` 实现 BCrypt 密码存储与 JWT 认证，并在网关和下游服务落实 RBAC、身份请求头防伪覆盖及防绕过保护。
+
+## 第九周：API 网关与认证授权
+
+安全架构、认证流程与网关路由表见 [安全架构与网关鉴权设计](docs/security.md)，微服务设计见 [微服务设计](docs/microservices-design.md)，本周实现与实测结果见 [第九周记录](docs/homework/week-09/index.md)。
+
+### 测试账号与角色
+
+以下测试账号在 `reader-service` 启动时由 [AuthAccountInitializer.java](services/reader-service/src/main/java/com/zjgsu/wch/reader/config/AuthAccountInitializer.java) 使用预计算的 BCrypt 哈希自动初始化（代码与数据库均不保存明文密码）：
+
+| 用户名 | 演示密码 | 角色 | 姓名 | 主要权限说明 |
+| --- | --- | --- | --- | --- |
+| `admin` | `Admin@123456` | `ADMIN` | 系统管理员 | 可访问全部查询、新增书目、管理/查看全部读者、查看全馆借阅记录 |
+| `reader` | `Reader@123456` | `READER` | 普通读者 | 可查询书目与副本、查看个人信息、查询本人借阅（`/api/loans/my`）及为本人办理借还；访问管理接口返回 `403` |
+
+也可通过公开接口 `POST /api/auth/register` 注册新读者账号，新账号默认分配 `READER` 角色。
+
+### 启动与验证
+
+环境准备见 `.env.example`（除原有 DB 与 Nacos 配置外，新增 `GATEWAY_PORT`、`JWT_SECRET`、`JWT_ISSUER`、`JWT_EXPIRATION_SECONDS`、`INTERNAL_SERVICE_TOKEN`；密钥仅保存于被 Git 忽略的 `.env`）。
+
+```bash
+# 构建并启动全部服务（含 gateway-service）
+docker compose up -d --build
+docker compose ps
+
+# 查看 Nacos 注册实例（4 个服务、book-service 为 2 个健康实例）
+python3 scripts/nacos_admin.py list
+
+# 运行第九周自动化鉴权测试脚本（覆盖未登录、登录/注册、携 Token 跨服务调用、越权/伪造头/绕过拦截）
+bash scripts/auth-test.sh
+```
+
+| 服务 | 宿主机暴露端口 | 容器端口 / 网络访问策略 |
+| --- | --- | --- |
+| gateway-service | `8080` | `8080`（统一对外入口，支持 `/api/health` 与 `/actuator/health`） |
+| reader-service | 无（仅内网） | `8080`（`expose`，需携带有效 `X-Internal-Token`） |
+| book-service (x2) | 无（仅内网） | `8080`（`expose`，双实例 `book-service-1` / `book-service-2`，需携带有效 `X-Internal-Token`） |
+| loan-service | 无（仅内网） | `8080`（`expose`，需携带有效 `X-Internal-Token`） |
+| Nacos 3 控制台 / API | `127.0.0.1:18080` / `18848` / `19848` | `8080` / `8848` / `9848` |
+
+停止环境请用 `docker compose down`，不要加 `-v`。
+
+### 第九周各服务单元测试
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 25)
+(cd services/reader-service && ./mvnw test)
+(cd services/book-service && ./mvnw test)
+(cd services/loan-service && ./mvnw test)
+(cd services/gateway-service && ./mvnw test)
+```
 
 ## 第八周：服务通信与负载均衡
 

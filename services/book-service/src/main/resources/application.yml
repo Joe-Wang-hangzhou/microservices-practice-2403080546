@@ -26,3 +26,6 @@ management:
         include: health,info
 app:
   instance-id: ${INSTANCE_ID:${HOSTNAME:book-service-local}}
+  internal:
+    token: ${INTERNAL_SERVICE_TOKEN:}
+    enforce: ${INTERNAL_TRUST_ENFORCE:true}

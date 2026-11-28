@@ -18,6 +18,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,10 @@ class LoanServiceTest {
     private static final AtomicLong bookDelayMs = new AtomicLong(0);
     private static final AtomicInteger book1Calls = new AtomicInteger();
     private static final AtomicInteger book2Calls = new AtomicInteger();
+    private static final AtomicReference<String> lastReaderInternalToken = new AtomicReference<>();
+    private static final AtomicReference<String> lastReaderInternalCaller = new AtomicReference<>();
+    private static final AtomicReference<String> lastBookInternalToken = new AtomicReference<>();
+    private static final AtomicReference<String> lastBookInternalCaller = new AtomicReference<>();
 
     static {
         try {
@@ -57,6 +62,8 @@ class LoanServiceTest {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.setExecutor(SERVER_POOL);
         server.createContext("/api/readers/", exchange -> {
+            lastReaderInternalToken.set(exchange.getRequestHeaders().getFirst("X-Internal-Token"));
+            lastReaderInternalCaller.set(exchange.getRequestHeaders().getFirst("X-Internal-Caller"));
             drainRequest(exchange);
             sleepIfNeeded(readerDelayMs.get());
             byte[] body = ("{\"id\":1,\"name\":\"reader\",\"active\":" + readerActive.get() + "}")
@@ -74,6 +81,8 @@ class LoanServiceTest {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.setExecutor(SERVER_POOL);
         server.createContext("/api/copies/", exchange -> {
+            lastBookInternalToken.set(exchange.getRequestHeaders().getFirst("X-Internal-Token"));
+            lastBookInternalCaller.set(exchange.getRequestHeaders().getFirst("X-Internal-Caller"));
             drainRequest(exchange);
             counter.incrementAndGet();
             sleepIfNeeded(bookDelayMs.get());
@@ -121,6 +130,10 @@ class LoanServiceTest {
         bookDelayMs.set(0);
         book1Calls.set(0);
         book2Calls.set(0);
+        lastReaderInternalToken.set(null);
+        lastReaderInternalCaller.set(null);
+        lastBookInternalToken.set(null);
+        lastBookInternalCaller.set(null);
 
         when(discovery.getInstances("reader-service")).thenReturn(List.of(
                 new DefaultServiceInstance(
@@ -147,6 +160,10 @@ class LoanServiceTest {
         assertThat(service.returnBook(loan.id).returnedAt).isNotNull();
         assertThat(book1Calls.get()).isEqualTo(1);
         assertThat(book2Calls.get()).isEqualTo(1);
+        assertThat(lastReaderInternalToken.get()).isEqualTo("test-internal-token-0123456789");
+        assertThat(lastReaderInternalCaller.get()).isEqualTo("loan-service");
+        assertThat(lastBookInternalToken.get()).isEqualTo("test-internal-token-0123456789");
+        assertThat(lastBookInternalCaller.get()).isEqualTo("loan-service");
     }
 
     @Test

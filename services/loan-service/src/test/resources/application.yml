@@ -28,3 +28,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+app:
+  internal:
+    token: test-internal-token-0123456789
+    enforce: true

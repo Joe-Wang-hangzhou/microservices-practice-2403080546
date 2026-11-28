@@ -77,7 +77,7 @@ def main():
         admin.login()
         print(f'namespace={admin.namespace} group={admin.group}')
         print(json.dumps(admin.services(), ensure_ascii=False, indent=2))
-        for name in ('reader-service', 'book-service', 'loan-service'):
+        for name in ('gateway-service', 'reader-service', 'book-service', 'loan-service'):
             print(name, json.dumps(admin.instances(name), ensure_ascii=False))
 
 

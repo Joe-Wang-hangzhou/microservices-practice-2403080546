@@ -24,3 +24,11 @@ management:
     web:
       exposure:
         include: health,info
+app:
+  jwt:
+    secret: ${JWT_SECRET:}
+    issuer: ${JWT_ISSUER:library-reader-service}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+  internal:
+    token: ${INTERNAL_SERVICE_TOKEN:}
+    enforce: ${INTERNAL_TRUST_ENFORCE:true}

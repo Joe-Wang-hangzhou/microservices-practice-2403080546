@@ -14,3 +14,11 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+app:
+  jwt:
+    secret: test-jwt-secret-key-minimum-32-bytes-long
+    issuer: library-reader-service
+    expiration-seconds: 3600
+  internal:
+    token: test-internal-token-0123456789
+    enforce: true
