@@ -1,0 +1,16 @@
+NAMESPACE        DATA ID                  GROUP              TYPE
+library-dev      book-service.yaml        LIBRARY_GROUP      yaml
+library-dev      gateway-service.yaml     LIBRARY_GROUP      yaml
+library-dev      library-common.yaml      LIBRARY_GROUP      yaml
+library-dev      loan-service.yaml        LIBRARY_GROUP      yaml
+library-dev      reader-service.yaml      LIBRARY_GROUP      yaml
+library-test     book-service.yaml        LIBRARY_GROUP      yaml
+library-test     gateway-service.yaml     LIBRARY_GROUP      yaml
+library-test     library-common.yaml      LIBRARY_GROUP      yaml
+library-test     loan-service.yaml        LIBRARY_GROUP      yaml
+library-test     reader-service.yaml      LIBRARY_GROUP      yaml
+library-prod     book-service.yaml        LIBRARY_GROUP      yaml
+library-prod     gateway-service.yaml     LIBRARY_GROUP      yaml
+library-prod     library-common.yaml      LIBRARY_GROUP      yaml
+library-prod     loan-service.yaml        LIBRARY_GROUP      yaml
+library-prod     reader-service.yaml      LIBRARY_GROUP      yaml

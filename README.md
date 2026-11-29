@@ -1,6 +1,29 @@
 # 图书借阅系统
 
-本项目是“微服务开发与实践”课程持续演进的图书借阅项目，沿用原仓库。当前已完成第九周 **API 网关与认证授权**：新增 `gateway-service` 作为统一对外入口（端口 `8080`），在 `reader-service` 实现 BCrypt 密码存储与 JWT 认证，并在网关和下游服务落实 RBAC、身份请求头防伪覆盖及防绕过保护。
+本项目是“微服务开发与实践”课程持续演进的图书借阅项目，沿用原仓库。当前已完成第十周 **配置管理与部署**：四个服务接入 Nacos Config，使用 dev/test/prod 命名空间隔离配置，并验证借阅期限动态刷新。保留第九周的统一网关、JWT、RBAC 和下游防绕过保护。
+
+## 第十周：配置管理与部署
+
+四个服务现已接入 Nacos Config。集中管理共享连接池参数、日志级别、JWT 有效期、Feign 超时、网关 HTTP 超时和借阅期限。配置详情见 [配置管理说明](docs/configuration.md)，本周结果和截图见 [第十周记录](docs/homework/week-10/index.md)。
+
+```bash
+# 已有 .env 时保留；首次运行才复制，并填写本地密码和随机密钥
+cp -n .env.example .env
+# .env 中 APP_ENV=dev；NACOS_NAMESPACE 留空时自动得到 library-dev
+# 先启动 Nacos（已初始化过管理员时不要再次 init）
+docker compose up -d nacos
+# 首次安装 Nacos 时，等待 healthy 后执行：python3 scripts/nacos_admin.py init
+python3 scripts/nacos_config.py init
+# init 创建 dev/test/prod 配置；已有远端配置保留，不覆盖
+docker compose up -d --build
+python3 scripts/nacos_config.py list
+bash scripts/config-test.sh
+bash scripts/auth-test.sh
+```
+
+`DB_PASSWORD`、`MYSQL_ROOT_PASSWORD`、`NACOS_PASSWORD`、`NACOS_AUTH_TOKEN`、`NACOS_AUTH_IDENTITY_VALUE`、`JWT_SECRET`、`INTERNAL_SERVICE_TOKEN` 只在本地 `.env` 设置，Compose 将它们作为环境变量注入。JWT/Nacos 签名密钥可用 `openssl rand -base64 48` 生成，内部调用令牌可用 `openssl rand -hex 24` 生成。不要把真实值复制到截图、Git 或 Nacos 示例配置中。已有数据库和 Nacos 的密码应保持一致。
+
+默认开发环境的配置与注册信息都在 `library-dev / LIBRARY_GROUP`；同一 Data ID 在 `library-test` 和 `library-prod` 有独立内容。切换方法、配置优先级和刷新边界见 `docs/configuration.md`。验证脚本会创建演示书目和借阅，检查 30→14 天刷新、旧记录不变、命名空间隔离和容器未重启，最后恢复原配置并归还演示图书。
 
 ## 第九周：API 网关与认证授权
 

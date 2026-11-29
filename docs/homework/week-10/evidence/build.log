@@ -1,0 +1,946 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.29kB done
+#1 DONE 0.0s
+
+#2 [book-service internal] load build definition from Dockerfile
+#2 transferring dockerfile: 341B done
+#2 DONE 0.0s
+
+#3 [loan-service internal] load build definition from Dockerfile
+#3 transferring dockerfile: 341B done
+#3 DONE 0.0s
+
+#4 [gateway-service internal] load build definition from Dockerfile
+#4 transferring dockerfile: 341B done
+#4 DONE 0.0s
+
+#5 [reader-service internal] load build definition from Dockerfile
+#5 transferring dockerfile: 341B done
+#5 DONE 0.0s
+
+#6 [gateway-service internal] load metadata for docker.io/library/eclipse-temurin:25-jre
+#6 DONE 0.1s
+
+#7 [reader-service internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-25
+#7 DONE 0.5s
+
+#8 [book-service internal] load .dockerignore
+#8 transferring context: 2B done
+#8 DONE 0.0s
+
+#9 [reader-service internal] load .dockerignore
+#9 transferring context: 2B done
+#9 DONE 0.0s
+
+#10 [gateway-service internal] load .dockerignore
+#10 transferring context: 2B done
+#10 DONE 0.0s
+
+#11 [loan-service internal] load .dockerignore
+#11 transferring context: 2B done
+#11 DONE 0.0s
+
+#12 [gateway-service stage-1 1/3] FROM docker.io/library/eclipse-temurin:25-jre@sha256:dbb43d81099eec91e0800226ed2296d03146ee7857165b95112372ad0d67e87f
+#12 resolve docker.io/library/eclipse-temurin:25-jre@sha256:dbb43d81099eec91e0800226ed2296d03146ee7857165b95112372ad0d67e87f done
+#12 DONE 0.0s
+
+#13 [reader-service build 1/5] FROM docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+#13 resolve docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976 0.0s done
+#13 DONE 0.0s
+
+#14 [gateway-service internal] load build context
+#14 transferring context: 7.00kB done
+#14 DONE 0.0s
+
+#15 [reader-service internal] load build context
+#15 transferring context: 10.51kB done
+#15 DONE 0.0s
+
+#16 [book-service internal] load build context
+#16 transferring context: 9.32kB done
+#16 DONE 0.0s
+
+#17 [loan-service internal] load build context
+#17 transferring context: 26.54kB done
+#17 DONE 0.0s
+
+#18 [reader-service build 2/5] WORKDIR /build
+#18 CACHED
+
+#19 [reader-service build 3/5] COPY pom.xml .
+#19 DONE 0.0s
+
+#20 [gateway-service build 3/5] COPY pom.xml .
+#20 DONE 0.0s
+
+#21 [book-service build 3/5] COPY pom.xml .
+#21 DONE 0.0s
+
+#22 [loan-service build 3/5] COPY pom.xml .
+#22 DONE 0.0s
+
+#23 [book-service build 4/5] COPY src ./src
+#23 DONE 0.0s
+
+#24 [loan-service build 4/5] COPY src ./src
+#24 DONE 0.0s
+
+#25 [reader-service build 4/5] COPY src ./src
+#25 DONE 0.1s
+
+#26 [gateway-service build 4/5] COPY src ./src
+#26 DONE 0.0s
+
+#27 [loan-service build 5/5] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B package
+#27 ...
+
+#28 [book-service build 5/5] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B package
+#28 0.677 [INFO] Scanning for projects...
+#28 0.813 [INFO] 
+#28 0.813 [INFO] ---------------------< com.zjgsu.wch:book-service >---------------------
+#28 0.813 [INFO] Building book-service 0.0.1-SNAPSHOT
+#28 0.814 [INFO]   from pom.xml
+#28 0.814 [INFO] --------------------------------[ jar ]---------------------------------
+#28 0.976 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/alibaba/cloud/spring-cloud-starter-alibaba-nacos-config/2025.1.0.0/spring-cloud-starter-alibaba-nacos-config-2025.1.0.0.pom
+#28 2.442 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/alibaba/cloud/spring-cloud-starter-alibaba-nacos-config/2025.1.0.0/spring-cloud-starter-alibaba-nacos-config-2025.1.0.0.pom (4.6 kB at 3.1 kB/s)
+#28 2.486 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/alibaba/cloud/spring-alibaba-nacos-config/2025.1.0.0/spring-alibaba-nacos-config-2025.1.0.0.pom
+#28 2.638 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/alibaba/cloud/spring-alibaba-nacos-config/2025.1.0.0/spring-alibaba-nacos-config-2025.1.0.0.pom (4.3 kB at 28 kB/s)
+#28 2.646 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/alibaba/nacos/nacos-logback-adapter-12/3.1.1/nacos-logback-adapter-12-3.1.1.pom
+#28 2.887 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/alibaba/nacos/nacos-logback-adapter-12/3.1.1/nacos-logback-adapter-12-3.1.1.pom (1.4 kB at 5.9 kB/s)
+#28 3.111 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/alibaba/cloud/spring-cloud-starter-alibaba-nacos-config/2025.1.0.0/spring-cloud-starter-alibaba-nacos-config-2025.1.0.0.jar
+#28 3.340 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/alibaba/cloud/spring-cloud-starter-alibaba-nacos-config/2025.1.0.0/spring-cloud-starter-alibaba-nacos-config-2025.1.0.0.jar (22 kB at 96 kB/s)
+#28 3.342 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/alibaba/cloud/spring-alibaba-nacos-config/2025.1.0.0/spring-alibaba-nacos-config-2025.1.0.0.jar
+#28 3.342 [INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/alibaba/nacos/nacos-logback-adapter-12/3.1.1/nacos-logback-adapter-12-3.1.1.jar
+#28 3.828 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/alibaba/cloud/spring-alibaba-nacos-config/2025.1.0.0/spring-alibaba-nacos-config-2025.1.0.0.jar (123 kB at 252 kB/s)
+#28 3.995 [INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/alibaba/nacos/nacos-logback-adapter-12/3.1.1/nacos-logback-adapter-12-3.1.1.jar (13 kB at 19 kB/s)
+#28 4.005 [INFO] 
+#28 4.005 [INFO] --- resources:3.3.1:resources (default-resources) @ book-service ---
+#28 4.088 [INFO] Copying 1 resource from src/main/resources to target/classes
+#28 4.093 [INFO] Copying 0 resource from src/main/resources to target/classes
+#28 4.094 [INFO] 
+#28 4.094 [INFO] --- compiler:3.14.1:compile (default-compile) @ book-service ---
+#28 4.139 [INFO] Recompiling the module because of changed source code.
+#28 4.143 [INFO] Compiling 12 source files with javac [debug parameters release 25] to target/classes
+#28 4.524 [INFO] 
+#28 4.524 [INFO] --- resources:3.3.1:testResources (default-testResources) @ book-service ---
+#28 4.525 [INFO] Copying 1 resource from src/test/resources to target/test-classes
+#28 4.526 [INFO] 
+#28 4.526 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ book-service ---
+#28 4.529 [INFO] Recompiling the module because of changed dependency.
+#28 4.529 [INFO] Compiling 2 source files with javac [debug parameters release 25] to target/test-classes
+#28 4.711 [INFO] 
+#28 4.711 [INFO] --- surefire:3.5.6:test (default-test) @ book-service ---
+#28 4.789 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+#28 4.808 [INFO] 
+#28 4.808 [INFO] -------------------------------------------------------
+#28 4.808 [INFO]  T E S T S
+#28 4.808 [INFO] -------------------------------------------------------
+#28 5.145 [INFO] Running com.zjgsu.wch.book.BookSecurityWebTest
+#28 5.246 13:13:40.747 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zjgsu.wch.book.BookSecurityWebTest]: BookSecurityWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#28 5.346 13:13:40.792 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zjgsu.wch.book.BookApplication for test class com.zjgsu.wch.book.BookSecurityWebTest
+#28 5.346 13:13:40.826 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zjgsu.wch.book.BookSecurityWebTest]: BookSecurityWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#28 5.346 13:13:40.827 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zjgsu.wch.book.BookApplication for test class com.zjgsu.wch.book.BookSecurityWebTest
+#28 5.549 
+#28 5.549   .   ____          _            __ _ _
+#28 5.549  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#28 5.549 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#28 5.549  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#28 5.549   '  |____| .__|_| |_|_| |_\__, | / / / /
+#28 5.549  =========|_|==============|___/=/_/_/_/
+#28 5.549 
+#28 5.549  :: Spring Boot ::                (v4.0.8)
+#28 5.549 
+#28 5.650 2026-11-28T13:13:41.074Z  INFO 80 --- [           main] com.zjgsu.wch.book.BookSecurityWebTest   : Starting BookSecurityWebTest using Java 25.0.4.1 with PID 80 (started by root in /build)
+#28 5.650 2026-11-28T13:13:41.074Z  INFO 80 --- [           main] com.zjgsu.wch.book.BookSecurityWebTest   : No active profile set, falling back to 1 default profile: "default"
+#28 5.954 2026-11-28T13:13:41.402Z  INFO 80 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+#28 5.954 2026-11-28T13:13:41.434Z  INFO 80 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 28 ms. Found 2 JPA repository interfaces.
+#28 6.054 2026-11-28T13:13:41.498Z  INFO 80 --- [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=02bb184b-ccd8-3685-9dfd-b3641c350d5e
+#28 6.155 2026-11-28T13:13:41.652Z  INFO 80 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+#28 6.155 2026-11-28T13:13:41.658Z  INFO 80 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+#28 6.155 2026-11-28T13:13:41.658Z  INFO 80 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+#28 6.155 2026-11-28T13:13:41.673Z  INFO 80 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 590 ms
+#28 6.257 2026-11-28T13:13:41.777Z  INFO 80 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+#28 6.358 2026-11-28T13:13:41.809Z  INFO 80 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.24.Final
+#28 6.461 2026-11-28T13:13:41.980Z  INFO 80 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+#28 6.562 2026-11-28T13:13:41.995Z  INFO 80 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+#28 6.562 2026-11-28T13:13:42.072Z  INFO 80 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:book user=SA
+#28 6.562 2026-11-28T13:13:42.072Z  INFO 80 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+#28 6.663 2026-11-28T13:13:42.099Z  INFO 80 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+#28 6.663 	Database JDBC URL [jdbc:h2:mem:book]
+#28 6.663 	Database driver: H2 JDBC Driver
+#28 6.663 	Database dialect: H2Dialect
+#28 6.663 	Database version: 2.4.240
+#28 6.663 	Default catalog/schema: BOOK/PUBLIC
+#28 6.663 	Autocommit mode: undefined/unknown
+#28 6.663 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+#28 6.663 	JDBC fetch size: 100
+#28 6.663 	Pool: DataSourceConnectionProvider
+#28 6.663 	Minimum pool size: undefined/unknown
+#28 6.663 	Maximum pool size: undefined/unknown
+#28 7.068 2026-11-28T13:13:42.490Z  INFO 80 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+#28 7.068 2026-11-28T13:13:42.508Z  INFO 80 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+#28 7.068 2026-11-28T13:13:42.539Z  INFO 80 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+#28 7.169 2026-11-28T13:13:42.645Z  WARN 80 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+#28 7.372 2026-11-28T13:13:42.824Z  INFO 80 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+#28 7.372 2026-11-28T13:13:42.851Z  INFO 80 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 40447 (http) with context path '/'
+#28 7.372 2026-11-28T13:13:42.858Z  INFO 80 --- [           main] com.zjgsu.wch.book.BookSecurityWebTest   : Started BookSecurityWebTest in 1.94 seconds (process running for 2.496)
+#28 7.472 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+#28 7.568 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+#28 7.573 WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+#28 7.573 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+#28 7.573 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+#28 7.573 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+#28 7.674 2026-11-28T13:13:43.154Z  INFO 80 --- [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+#28 7.674 2026-11-28T13:13:43.154Z  INFO 80 --- [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+#28 7.674 2026-11-28T13:13:43.155Z  INFO 80 --- [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+#28 7.775 2026-11-28T13:13:43.222Z  INFO 80 --- [o-auto-1-exec-2] c.z.w.b.config.InstanceIdentityFilter    : Book instance [book-service-local] handling GET /api/books
+#28 7.775 2026-11-28T13:13:43.224Z  INFO 80 --- [o-auto-1-exec-3] c.z.w.b.config.InstanceIdentityFilter    : Book instance [book-service-local] handling GET /api/books
+#28 7.775 2026-11-28T13:13:43.234Z  INFO 80 --- [o-auto-1-exec-4] c.z.w.b.config.InstanceIdentityFilter    : Book instance [book-service-local] handling POST /api/books
+#28 7.775 2026-11-28T13:13:43.261Z  INFO 80 --- [o-auto-1-exec-5] c.z.w.b.config.InstanceIdentityFilter    : Book instance [book-service-local] handling POST /api/books
+#28 7.941 2026-11-28T13:13:43.444Z  INFO 80 --- [o-auto-1-exec-6] c.z.w.b.config.InstanceIdentityFilter    : Book instance [book-service-local] handling GET /api/books
+#28 7.941 2026-11-28T13:13:43.448Z  INFO 80 --- [o-auto-1-exec-7] c.z.w.b.config.InstanceIdentityFilter    : Book instance [book-service-local] handling POST /api/copies/1/borrow
+#28 7.941 2026-11-28T13:13:43.450Z  INFO 80 --- [o-auto-1-exec-8] c.z.w.b.config.InstanceIdentityFilter    : Book instance [book-service-local] handling POST /api/copies/1/borrow
+#28 7.957 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.802 s -- in com.zjgsu.wch.book.BookSecurityWebTest
+#28 7.957 [INFO] Running com.zjgsu.wch.book.BookServiceTest
+#28 7.978 2026-11-28T13:13:43.467Z  INFO 80 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.zjgsu.wch.book.BookServiceTest]: BookServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#28 7.978 2026-11-28T13:13:43.468Z  INFO 80 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.zjgsu.wch.book.BookApplication for test class com.zjgsu.wch.book.BookServiceTest
+#28 7.978 2026-11-28T13:13:43.468Z  INFO 80 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.zjgsu.wch.book.BookServiceTest]: BookServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#28 7.978 2026-11-28T13:13:43.468Z  INFO 80 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.zjgsu.wch.book.BookApplication for test class com.zjgsu.wch.book.BookServiceTest
+#28 7.978 
+#28 7.978   .   ____          _            __ _ _
+#28 7.978  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#28 7.978 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#28 7.978  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#28 7.978   '  |____| .__|_| |_|_| |_\__, | / / / /
+#28 7.978  =========|_|==============|___/=/_/_/_/
+#28 7.978 
+#28 7.978  :: Spring Boot ::                (v4.0.8)
+#28 7.978 
+#28 7.978 2026-11-28T13:13:43.486Z  INFO 80 --- [           main] com.zjgsu.wch.book.BookServiceTest       : Starting BookServiceTest using Java 25.0.4.1 with PID 80 (started by root in /build)
+#28 7.978 2026-11-28T13:13:43.486Z  INFO 80 --- [           main] com.zjgsu.wch.book.BookServiceTest       : No active profile set, falling back to 1 default profile: "default"
+#28 8.079 2026-11-28T13:13:43.562Z  INFO 80 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+#28 8.079 2026-11-28T13:13:43.565Z  INFO 80 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 2 JPA repository interfaces.
+#28 8.079 2026-11-28T13:13:43.581Z  INFO 80 --- [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=101be536-839a-37d1-866a-13a81f8361d2
+#28 8.079 2026-11-28T13:13:43.594Z  INFO 80 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+#28 8.177 2026-11-28T13:13:43.603Z  INFO 80 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+#28 8.177 2026-11-28T13:13:43.604Z  INFO 80 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+#28 8.177 2026-11-28T13:13:43.604Z  INFO 80 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:book user=SA
+#28 8.177 2026-11-28T13:13:43.604Z  INFO 80 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+#28 8.177 2026-11-28T13:13:43.605Z  INFO 80 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+#28 8.177 	Database JDBC URL [jdbc:h2:mem:book]
+#28 8.177 	Database driver: H2 JDBC Driver
+#28 8.177 	Database dialect: H2Dialect
+#28 8.177 	Database version: 2.4.240
+#28 8.177 	Default catalog/schema: BOOK/PUBLIC
+#28 8.177 	Autocommit mode: undefined/unknown
+#28 8.177 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+#28 8.177 	JDBC fetch size: 100
+#28 8.177 	Pool: DataSourceConnectionProvider
+#28 8.177 	Minimum pool size: undefined/unknown
+#28 8.177 	Maximum pool size: undefined/unknown
+#28 8.177 2026-11-28T13:13:43.616Z  INFO 80 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+#28 8.177 2026-11-28T13:13:43.618Z  INFO 80 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+#28 8.177 2026-11-28T13:13:43.635Z  WARN 80 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+#28 8.177 2026-11-28T13:13:43.688Z  INFO 80 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+#28 8.177 2026-11-28T13:13:43.694Z  INFO 80 --- [           main] com.zjgsu.wch.book.BookServiceTest       : Started BookServiceTest in 0.22 seconds (process running for 3.333)
+#28 8.198 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.248 s -- in com.zjgsu.wch.book.BookServiceTest
+#28 8.551 [INFO] 
+#28 8.551 [INFO] Results:
+#28 8.551 [INFO] 
+#28 8.552 [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+#28 8.552 [INFO] 
+#28 8.554 [INFO] 
+#28 8.554 [INFO] --- jar:3.4.2:jar (default-jar) @ book-service ---
+#28 8.660 [INFO] Building jar: /build/target/book-service-0.0.1-SNAPSHOT.jar
+#28 8.687 [INFO] 
+#28 8.687 [INFO] --- spring-boot:4.0.8:repackage (repackage) @ book-service ---
+#28 8.960 [INFO] Replacing main artifact /build/target/book-service-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#28 8.960 [INFO] The original artifact has been renamed to /build/target/book-service-0.0.1-SNAPSHOT.jar.original
+#28 8.960 [INFO] ------------------------------------------------------------------------
+#28 8.960 [INFO] BUILD SUCCESS
+#28 8.960 [INFO] ------------------------------------------------------------------------
+#28 8.961 [INFO] Total time:  8.294 s
+#28 8.961 [INFO] Finished at: 2026-11-28T13:13:44Z
+#28 8.961 [INFO] ------------------------------------------------------------------------
+#28 DONE 9.1s
+
+#29 [reader-service stage-1 2/3] WORKDIR /app
+#29 CACHED
+
+#30 [book-service stage-1 3/3] COPY --from=build /build/target/*.jar app.jar
+#30 DONE 0.1s
+
+#31 [gateway-service build 5/5] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B package
+#31 ...
+
+#32 [book-service] exporting to image
+#32 exporting layers
+#32 ...
+
+#33 [reader-service build 5/5] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B package
+#33 9.654 [INFO] Scanning for projects...
+#33 9.763 [INFO] 
+#33 9.763 [INFO] --------------------< com.zjgsu.wch:reader-service >--------------------
+#33 9.763 [INFO] Building reader-service 0.0.1-SNAPSHOT
+#33 9.763 [INFO]   from pom.xml
+#33 9.763 [INFO] --------------------------------[ jar ]---------------------------------
+#33 9.981 [INFO] 
+#33 9.981 [INFO] --- resources:3.3.1:resources (default-resources) @ reader-service ---
+#33 10.04 [INFO] Copying 1 resource from src/main/resources to target/classes
+#33 10.04 [INFO] Copying 0 resource from src/main/resources to target/classes
+#33 10.04 [INFO] 
+#33 10.04 [INFO] --- compiler:3.14.1:compile (default-compile) @ reader-service ---
+#33 10.08 [INFO] Recompiling the module because of changed source code.
+#33 10.08 [INFO] Compiling 15 source files with javac [debug parameters release 25] to target/classes
+#33 10.51 [INFO] 
+#33 10.51 [INFO] --- resources:3.3.1:testResources (default-testResources) @ reader-service ---
+#33 10.51 [INFO] Copying 1 resource from src/test/resources to target/test-classes
+#33 10.51 [INFO] 
+#33 10.51 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ reader-service ---
+#33 10.52 [INFO] Recompiling the module because of changed dependency.
+#33 10.52 [INFO] Compiling 2 source files with javac [debug parameters release 25] to target/test-classes
+#33 10.68 [INFO] 
+#33 10.68 [INFO] --- surefire:3.5.6:test (default-test) @ reader-service ---
+#33 10.74 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+#33 10.75 [INFO] 
+#33 10.75 [INFO] -------------------------------------------------------
+#33 10.75 [INFO]  T E S T S
+#33 10.75 [INFO] -------------------------------------------------------
+#33 ...
+
+#32 [book-service] exporting to image
+#32 exporting layers 1.4s done
+#32 exporting manifest sha256:2abec96eb6e6ee3fb951e62e2f5d5bb987cc4cc6609459e22023551c20731f30 done
+#32 exporting config sha256:49be9658a1d0bd9b3131bd645dd1215bfcdf271f0a764090f2e2641ae0334bb4 0.0s done
+#32 exporting attestation manifest sha256:206139f8881f5923636e5846c2133d6474d03f215f7cff351a9f71832960e6ab 0.0s done
+#32 exporting manifest list sha256:3282a975fa1ef801dfd0030757edcbc516271ccd5dedbe3603e9fb9bd19459ef done
+#32 naming to docker.io/library/library-book:week10 done
+#32 unpacking to docker.io/library/library-book:week10
+#32 unpacking to docker.io/library/library-book:week10 0.3s done
+#32 DONE 1.8s
+
+#34 [book-service] resolving provenance for metadata file
+#34 DONE 0.0s
+
+#27 [loan-service build 5/5] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B package
+#27 ...
+
+#33 [reader-service build 5/5] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B package
+#33 11.10 [INFO] Running com.zjgsu.wch.reader.AuthAndSecurityWebTest
+#33 11.27 13:13:46.700 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zjgsu.wch.reader.AuthAndSecurityWebTest]: AuthAndSecurityWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#33 11.27 13:13:46.738 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zjgsu.wch.reader.ReaderApplication for test class com.zjgsu.wch.reader.AuthAndSecurityWebTest
+#33 11.27 13:13:46.764 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zjgsu.wch.reader.AuthAndSecurityWebTest]: AuthAndSecurityWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#33 11.27 13:13:46.765 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zjgsu.wch.reader.ReaderApplication for test class com.zjgsu.wch.reader.AuthAndSecurityWebTest
+#33 11.48 
+#33 11.48   .   ____          _            __ _ _
+#33 11.48  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#33 11.48 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#33 11.48  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#33 11.48   '  |____| .__|_| |_|_| |_\__, | / / / /
+#33 11.48  =========|_|==============|___/=/_/_/_/
+#33 11.48 
+#33 11.48  :: Spring Boot ::                (v4.0.8)
+#33 11.48 
+#33 11.48 2026-11-28T13:13:46.991Z  INFO 79 --- [           main] c.z.wch.reader.AuthAndSecurityWebTest    : Starting AuthAndSecurityWebTest using Java 25.0.4.1 with PID 79 (started by root in /build)
+#33 11.48 2026-11-28T13:13:46.991Z  INFO 79 --- [           main] c.z.wch.reader.AuthAndSecurityWebTest    : No active profile set, falling back to 1 default profile: "default"
+#33 11.88 2026-11-28T13:13:47.310Z  INFO 79 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+#33 11.88 2026-11-28T13:13:47.342Z  INFO 79 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 22 ms. Found 1 JPA repository interface.
+#33 11.98 2026-11-28T13:13:47.418Z  INFO 79 --- [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=65a0cc16-c6be-3549-aa69-af9e1532d9b0
+#33 12.08 2026-11-28T13:13:47.578Z  INFO 79 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+#33 12.08 2026-11-28T13:13:47.584Z  INFO 79 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+#33 12.08 2026-11-28T13:13:47.584Z  INFO 79 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+#33 12.08 2026-11-28T13:13:47.602Z  INFO 79 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 599 ms
+#33 12.18 2026-11-28T13:13:47.697Z  INFO 79 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+#33 12.29 2026-11-28T13:13:47.721Z  INFO 79 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.24.Final
+#33 12.39 2026-11-28T13:13:47.877Z  INFO 79 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+#33 12.39 2026-11-28T13:13:47.890Z  INFO 79 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+#33 12.49 2026-11-28T13:13:47.965Z  INFO 79 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:reader user=SA
+#33 12.49 2026-11-28T13:13:47.965Z  INFO 79 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+#33 12.49 2026-11-28T13:13:47.989Z  INFO 79 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+#33 12.49 	Database JDBC URL [jdbc:h2:mem:reader]
+#33 12.49 	Database driver: H2 JDBC Driver
+#33 12.49 	Database dialect: H2Dialect
+#33 12.49 	Database version: 2.4.240
+#33 12.49 	Default catalog/schema: READER/PUBLIC
+#33 12.49 	Autocommit mode: undefined/unknown
+#33 12.49 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+#33 12.49 	JDBC fetch size: 100
+#33 12.49 	Pool: DataSourceConnectionProvider
+#33 12.49 	Minimum pool size: undefined/unknown
+#33 12.49 	Maximum pool size: undefined/unknown
+#33 12.89 2026-11-28T13:13:48.384Z  INFO 79 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+#33 12.89 2026-11-28T13:13:48.399Z  INFO 79 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+#33 13.00 2026-11-28T13:13:48.433Z  INFO 79 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+#33 13.10 2026-11-28T13:13:48.540Z  WARN 79 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+#33 13.31 2026-11-28T13:13:48.738Z  INFO 79 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+#33 13.31 2026-11-28T13:13:48.768Z  INFO 79 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 35693 (http) with context path '/'
+#33 13.31 2026-11-28T13:13:48.775Z  INFO 79 --- [           main] c.z.wch.reader.AuthAndSecurityWebTest    : Started AuthAndSecurityWebTest in 1.926 seconds (process running for 2.468)
+#33 13.51 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+#33 13.65 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+#33 13.72 WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+#33 13.72 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+#33 13.72 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+#33 13.72 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+#33 13.92 2026-11-28T13:13:49.402Z  INFO 79 --- [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+#33 13.92 2026-11-28T13:13:49.402Z  INFO 79 --- [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+#33 13.92 2026-11-28T13:13:49.402Z  INFO 79 --- [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+#33 14.40 [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.288 s -- in com.zjgsu.wch.reader.AuthAndSecurityWebTest
+#33 14.40 [INFO] Running com.zjgsu.wch.reader.ReaderServiceTest
+#33 14.43 2026-11-28T13:13:49.909Z  INFO 79 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.zjgsu.wch.reader.ReaderServiceTest]: ReaderServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#33 14.43 2026-11-28T13:13:49.909Z  INFO 79 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.zjgsu.wch.reader.ReaderApplication for test class com.zjgsu.wch.reader.ReaderServiceTest
+#33 14.43 2026-11-28T13:13:49.910Z  INFO 79 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.zjgsu.wch.reader.ReaderServiceTest]: ReaderServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#33 14.43 2026-11-28T13:13:49.910Z  INFO 79 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.zjgsu.wch.reader.ReaderApplication for test class com.zjgsu.wch.reader.ReaderServiceTest
+#33 14.43 
+#33 14.43   .   ____          _            __ _ _
+#33 14.43  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#33 14.43 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#33 14.43  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#33 14.43   '  |____| .__|_| |_|_| |_\__, | / / / /
+#33 14.43  =========|_|==============|___/=/_/_/_/
+#33 14.43 
+#33 14.43  :: Spring Boot ::                (v4.0.8)
+#33 14.43 
+#33 14.43 2026-11-28T13:13:49.929Z  INFO 79 --- [           main] com.zjgsu.wch.reader.ReaderServiceTest   : Starting ReaderServiceTest using Java 25.0.4.1 with PID 79 (started by root in /build)
+#33 14.43 2026-11-28T13:13:49.929Z  INFO 79 --- [           main] com.zjgsu.wch.reader.ReaderServiceTest   : No active profile set, falling back to 1 default profile: "default"
+#33 14.53 2026-11-28T13:13:49.995Z  INFO 79 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+#33 14.53 2026-11-28T13:13:49.998Z  INFO 79 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1 ms. Found 1 JPA repository interface.
+#33 14.53 2026-11-28T13:13:50.013Z  INFO 79 --- [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=3e332b1c-1c95-3652-8a68-4a1fa5ffb176
+#33 14.53 2026-11-28T13:13:50.026Z  INFO 79 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+#33 14.53 2026-11-28T13:13:50.033Z  INFO 79 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+#33 14.53 2026-11-28T13:13:50.033Z  INFO 79 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+#33 14.53 2026-11-28T13:13:50.034Z  INFO 79 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:reader user=SA
+#33 14.53 2026-11-28T13:13:50.034Z  INFO 79 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+#33 14.53 2026-11-28T13:13:50.034Z  INFO 79 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+#33 14.53 	Database JDBC URL [jdbc:h2:mem:reader]
+#33 14.53 	Database driver: H2 JDBC Driver
+#33 14.53 	Database dialect: H2Dialect
+#33 14.53 	Database version: 2.4.240
+#33 14.53 	Default catalog/schema: READER/PUBLIC
+#33 14.53 	Autocommit mode: undefined/unknown
+#33 14.53 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+#33 14.53 	JDBC fetch size: 100
+#33 14.53 	Pool: DataSourceConnectionProvider
+#33 14.53 	Minimum pool size: undefined/unknown
+#33 14.53 	Maximum pool size: undefined/unknown
+#33 14.53 2026-11-28T13:13:50.046Z  INFO 79 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+#33 14.53 2026-11-28T13:13:50.048Z  INFO 79 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+#33 14.61 2026-11-28T13:13:50.066Z  WARN 79 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+#33 14.61 2026-11-28T13:13:50.118Z  INFO 79 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+#33 14.61 2026-11-28T13:13:50.125Z  INFO 79 --- [           main] com.zjgsu.wch.reader.ReaderServiceTest   : Started ReaderServiceTest in 0.21 seconds (process running for 3.817)
+#33 14.62 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.232 s -- in com.zjgsu.wch.reader.ReaderServiceTest
+#33 14.99 [INFO] 
+#33 14.99 [INFO] Results:
+#33 14.99 [INFO] 
+#33 14.99 [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+#33 14.99 [INFO] 
+#33 14.99 [INFO] 
+#33 14.99 [INFO] --- jar:3.4.2:jar (default-jar) @ reader-service ---
+#33 15.08 [INFO] Building jar: /build/target/reader-service-0.0.1-SNAPSHOT.jar
+#33 15.09 [INFO] 
+#33 15.09 [INFO] --- spring-boot:4.0.8:repackage (repackage) @ reader-service ---
+#33 15.27 [INFO] Replacing main artifact /build/target/reader-service-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#33 15.27 [INFO] The original artifact has been renamed to /build/target/reader-service-0.0.1-SNAPSHOT.jar.original
+#33 15.27 [INFO] ------------------------------------------------------------------------
+#33 15.27 [INFO] BUILD SUCCESS
+#33 15.27 [INFO] ------------------------------------------------------------------------
+#33 15.27 [INFO] Total time:  5.628 s
+#33 15.27 [INFO] Finished at: 2026-11-28T13:13:50Z
+#33 15.27 [INFO] ------------------------------------------------------------------------
+#33 DONE 15.4s
+
+#31 [gateway-service build 5/5] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B package
+#31 ...
+
+#35 [reader-service stage-1 3/3] COPY --from=build /build/target/*.jar app.jar
+#35 DONE 0.1s
+
+#36 [reader-service] exporting to image
+#36 exporting layers 1.4s done
+#36 exporting manifest sha256:ceaf8b6ee765b9d3bda6cde4abf0dcb08a13008d65401da1d81f444bbc59a4aa 0.0s done
+#36 exporting config sha256:ce0b7303558704174fcf1e97c06d4253b59330ac316fab5980a5892da2d84930 done
+#36 exporting attestation manifest sha256:33944a99f090feb77d2799c1b0469cdc8e7b6bf560b92d5d2259a7e6cb9cd983 0.0s done
+#36 exporting manifest list sha256:2a2104b0edb6c14b75e2fb10bb8f085adb94e411d320f73ee66e710f417addb5 done
+#36 naming to docker.io/library/library-reader:week10 done
+#36 unpacking to docker.io/library/library-reader:week10
+#36 unpacking to docker.io/library/library-reader:week10 0.3s done
+#36 DONE 1.8s
+
+#37 [reader-service] resolving provenance for metadata file
+#37 DONE 0.0s
+
+#27 [loan-service build 5/5] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B package
+#27 16.06 [INFO] Scanning for projects...
+#27 16.18 [INFO] 
+#27 16.18 [INFO] ---------------------< com.zjgsu.wch:loan-service >---------------------
+#27 16.18 [INFO] Building loan-service 0.0.1-SNAPSHOT
+#27 16.18 [INFO]   from pom.xml
+#27 16.18 [INFO] --------------------------------[ jar ]---------------------------------
+#27 16.48 [INFO] 
+#27 16.48 [INFO] --- resources:3.3.1:resources (default-resources) @ loan-service ---
+#27 16.53 [INFO] Copying 1 resource from src/main/resources to target/classes
+#27 16.54 [INFO] Copying 0 resource from src/main/resources to target/classes
+#27 16.54 [INFO] 
+#27 16.54 [INFO] --- compiler:3.14.1:compile (default-compile) @ loan-service ---
+#27 16.58 [INFO] Recompiling the module because of changed source code.
+#27 16.59 [INFO] Compiling 14 source files with javac [debug parameters release 25] to target/classes
+#27 17.15 [INFO] 
+#27 17.15 [INFO] --- resources:3.3.1:testResources (default-testResources) @ loan-service ---
+#27 17.16 [INFO] Copying 1 resource from src/test/resources to target/test-classes
+#27 17.16 [INFO] 
+#27 17.16 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ loan-service ---
+#27 17.16 [INFO] Recompiling the module because of changed dependency.
+#27 17.16 [INFO] Compiling 2 source files with javac [debug parameters release 25] to target/test-classes
+#27 17.47 [INFO] 
+#27 17.47 [INFO] --- surefire:3.5.6:test (default-test) @ loan-service ---
+#27 17.54 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+#27 17.56 [INFO] 
+#27 17.56 [INFO] -------------------------------------------------------
+#27 17.56 [INFO]  T E S T S
+#27 17.56 [INFO] -------------------------------------------------------
+#27 17.88 [INFO] Running com.zjgsu.wch.loan.LoanSecurityWebTest
+#27 17.98 13:13:53.496 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zjgsu.wch.loan.LoanSecurityWebTest]: LoanSecurityWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#27 18.08 13:13:53.539 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zjgsu.wch.loan.LoanApplication for test class com.zjgsu.wch.loan.LoanSecurityWebTest
+#27 18.08 13:13:53.566 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zjgsu.wch.loan.LoanSecurityWebTest]: LoanSecurityWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#27 18.08 13:13:53.567 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zjgsu.wch.loan.LoanApplication for test class com.zjgsu.wch.loan.LoanSecurityWebTest
+#27 18.39 
+#27 18.39   .   ____          _            __ _ _
+#27 18.39  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#27 18.39 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#27 18.39  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#27 18.39   '  |____| .__|_| |_|_| |_\__, | / / / /
+#27 18.39  =========|_|==============|___/=/_/_/_/
+#27 18.39 
+#27 18.39  :: Spring Boot ::                (v4.0.8)
+#27 18.39 
+#27 18.39 2026-11-28T13:13:53.834Z  INFO 79 --- [           main] com.zjgsu.wch.loan.LoanSecurityWebTest   : Starting LoanSecurityWebTest using Java 25.0.4.1 with PID 79 (started by root in /build)
+#27 18.39 2026-11-28T13:13:53.835Z  INFO 79 --- [           main] com.zjgsu.wch.loan.LoanSecurityWebTest   : No active profile set, falling back to 1 default profile: "default"
+#27 18.69 2026-11-28T13:13:54.141Z  INFO 79 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+#27 18.69 2026-11-28T13:13:54.200Z  INFO 79 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 55 ms. Found 1 JPA repository interface.
+#27 18.79 2026-11-28T13:13:54.286Z  INFO 79 --- [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=517f69bc-456c-3f8c-a49b-bb6763a2bb54
+#27 18.89 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+#27 18.97 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+#27 19.00 WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+#27 19.00 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+#27 19.00 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+#27 19.00 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+#27 19.30 2026-11-28T13:13:54.822Z  INFO 79 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+#27 19.40 2026-11-28T13:13:54.828Z  INFO 79 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+#27 19.40 2026-11-28T13:13:54.829Z  INFO 79 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+#27 19.40 2026-11-28T13:13:54.848Z  INFO 79 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1006 ms
+#27 19.50 2026-11-28T13:13:54.973Z  INFO 79 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+#27 19.50 2026-11-28T13:13:54.997Z  INFO 79 --- [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.2.24.Final
+#27 19.61 2026-11-28T13:13:55.101Z  INFO 79 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+#27 19.61 2026-11-28T13:13:55.120Z  INFO 79 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+#27 19.71 2026-11-28T13:13:55.190Z  INFO 79 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:loan user=SA
+#27 19.71 2026-11-28T13:13:55.191Z  INFO 79 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+#27 19.71 2026-11-28T13:13:55.216Z  INFO 79 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+#27 19.71 	Database JDBC URL [jdbc:h2:mem:loan]
+#27 19.71 	Database driver: H2 JDBC Driver
+#27 19.71 	Database dialect: H2Dialect
+#27 19.71 	Database version: 2.4.240
+#27 19.71 	Default catalog/schema: LOAN/PUBLIC
+#27 19.71 	Autocommit mode: undefined/unknown
+#27 19.71 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+#27 19.71 	JDBC fetch size: 100
+#27 19.71 	Pool: DataSourceConnectionProvider
+#27 19.71 	Minimum pool size: undefined/unknown
+#27 19.71 	Maximum pool size: undefined/unknown
+#27 20.01 2026-11-28T13:13:55.515Z  INFO 79 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+#27 20.01 2026-11-28T13:13:55.528Z  INFO 79 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+#27 20.11 2026-11-28T13:13:55.573Z  WARN 79 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+#27 20.11 2026-11-28T13:13:55.588Z  INFO 79 --- [           main] o.s.c.openfeign.FeignClientFactoryBean   : For 'reader-service' URL not provided. Will try picking an instance via load-balancing.
+#27 20.11 2026-11-28T13:13:55.608Z  INFO 79 --- [           main] o.s.c.openfeign.FeignClientFactoryBean   : For 'book-service' URL not provided. Will try picking an instance via load-balancing.
+#27 20.31 2026-11-28T13:13:55.782Z  INFO 79 --- [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+#27 20.41 2026-11-28T13:13:55.876Z  INFO 79 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+#27 20.41 2026-11-28T13:13:55.902Z  INFO 79 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 35647 (http) with context path '/'
+#27 20.41 2026-11-28T13:13:55.910Z  INFO 79 --- [           main] com.zjgsu.wch.loan.LoanSecurityWebTest   : Started LoanSecurityWebTest in 2.196 seconds (process running for 2.794)
+#27 20.51 2026-11-28T13:13:56.002Z  INFO 79 --- [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+#27 20.51 2026-11-28T13:13:56.002Z  INFO 79 --- [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+#27 20.51 2026-11-28T13:13:56.003Z  INFO 79 --- [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+#27 20.64 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.741 s -- in com.zjgsu.wch.loan.LoanSecurityWebTest
+#27 20.64 [INFO] Running com.zjgsu.wch.loan.LoanServiceTest
+#27 20.71 2026-11-28T13:13:56.146Z  INFO 79 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.zjgsu.wch.loan.LoanServiceTest]: LoanServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#27 20.71 2026-11-28T13:13:56.148Z  INFO 79 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.zjgsu.wch.loan.LoanApplication for test class com.zjgsu.wch.loan.LoanServiceTest
+#27 20.71 2026-11-28T13:13:56.148Z  INFO 79 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.zjgsu.wch.loan.LoanServiceTest]: LoanServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#27 20.71 2026-11-28T13:13:56.149Z  INFO 79 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.zjgsu.wch.loan.LoanApplication for test class com.zjgsu.wch.loan.LoanServiceTest
+#27 20.71 
+#27 20.71   .   ____          _            __ _ _
+#27 20.71  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#27 20.71 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#27 20.71  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#27 20.71   '  |____| .__|_| |_|_| |_\__, | / / / /
+#27 20.71  =========|_|==============|___/=/_/_/_/
+#27 20.71 
+#27 20.71  :: Spring Boot ::                (v4.0.8)
+#27 20.71 
+#27 20.71 2026-11-28T13:13:56.180Z  INFO 79 --- [           main] com.zjgsu.wch.loan.LoanServiceTest       : Starting LoanServiceTest using Java 25.0.4.1 with PID 79 (started by root in /build)
+#27 20.71 2026-11-28T13:13:56.180Z  INFO 79 --- [           main] com.zjgsu.wch.loan.LoanServiceTest       : No active profile set, falling back to 1 default profile: "default"
+#27 20.82 2026-11-28T13:13:56.250Z  INFO 79 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+#27 20.82 2026-11-28T13:13:56.253Z  INFO 79 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1 ms. Found 1 JPA repository interface.
+#27 20.82 2026-11-28T13:13:56.279Z  INFO 79 --- [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=05734309-9447-3c82-9e2e-abe3b7d04809
+#27 20.92 2026-11-28T13:13:56.362Z  INFO 79 --- [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+#27 20.92 2026-11-28T13:13:56.371Z  INFO 79 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+#27 20.92 2026-11-28T13:13:56.371Z  INFO 79 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+#27 20.92 2026-11-28T13:13:56.372Z  INFO 79 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:loan user=SA
+#27 20.92 2026-11-28T13:13:56.372Z  INFO 79 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+#27 20.92 2026-11-28T13:13:56.373Z  INFO 79 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+#27 20.92 	Database JDBC URL [jdbc:h2:mem:loan]
+#27 20.92 	Database driver: H2 JDBC Driver
+#27 20.92 	Database dialect: H2Dialect
+#27 20.92 	Database version: 2.4.240
+#27 20.92 	Default catalog/schema: LOAN/PUBLIC
+#27 20.92 	Autocommit mode: undefined/unknown
+#27 20.92 	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+#27 20.92 	JDBC fetch size: 100
+#27 20.92 	Pool: DataSourceConnectionProvider
+#27 20.92 	Minimum pool size: undefined/unknown
+#27 20.92 	Maximum pool size: undefined/unknown
+#27 20.92 2026-11-28T13:13:56.382Z  INFO 79 --- [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+#27 20.92 2026-11-28T13:13:56.384Z  INFO 79 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+#27 20.92 2026-11-28T13:13:56.404Z  WARN 79 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+#27 20.92 2026-11-28T13:13:56.410Z  INFO 79 --- [           main] o.s.c.openfeign.FeignClientFactoryBean   : For 'reader-service' URL not provided. Will try picking an instance via load-balancing.
+#27 20.92 2026-11-28T13:13:56.418Z  INFO 79 --- [           main] o.s.c.openfeign.FeignClientFactoryBean   : For 'book-service' URL not provided. Will try picking an instance via load-balancing.
+#27 20.99 2026-11-28T13:13:56.500Z  INFO 79 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+#27 20.99 2026-11-28T13:13:56.508Z  INFO 79 --- [           main] com.zjgsu.wch.loan.LoanServiceTest       : Started LoanServiceTest in 0.348 seconds (process running for 3.392)
+#27 21.12 2026-11-28T13:13:56.607Z  WARN 79 --- [           main] c.l.c.ServiceInstanceListSupplierBuilder : LoadBalancerCacheManager not available, returning delegate without caching.
+#27 21.12 2026-11-28T13:13:56.630Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign GET reader-service /api/readers/1 -> active=true
+#27 21.12 2026-11-28T13:13:56.638Z  WARN 79 --- [           main] c.l.c.ServiceInstanceListSupplierBuilder : LoadBalancerCacheManager not available, returning delegate without caching.
+#27 21.21 2026-11-28T13:13:56.732Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign GET reader-service /api/readers/1 -> active=true
+#27 21.22 2026-11-28T13:13:56.739Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign GET reader-service /api/readers/1 -> active=true
+#27 21.22 2026-11-28T13:13:56.741Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign POST book-service /api/copies/1/borrow -> instance=book-service-1
+#27 21.24 2026-11-28T13:13:56.758Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign GET reader-service /api/readers/1 -> active=true
+#27 21.24 2026-11-28T13:13:56.759Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign POST book-service /api/copies/2/borrow -> instance=book-service-2
+#27 21.26 2026-11-28T13:13:56.771Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign GET reader-service /api/readers/1 -> active=true
+#27 21.26 2026-11-28T13:13:56.772Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign POST book-service /api/copies/1/borrow -> instance=book-service-1
+#27 21.26 2026-11-28T13:13:56.775Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign POST book-service /api/copies/1/return -> instance=book-service-2
+#27 21.32 2026-11-28T13:13:56.786Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign GET reader-service /api/readers/1 -> active=true
+#27 21.81 2026-11-28T13:13:57.326Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign GET reader-service /api/readers/1 -> active=true
+#27 21.81 2026-11-28T13:13:57.328Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign POST book-service /api/copies/1/borrow -> instance=book-service-1
+#27 21.81 2026-11-28T13:13:57.331Z  WARN 79 --- [           main] o.s.c.l.core.RoundRobinLoadBalancer      : No servers available for service: book-service
+#27 21.81 2026-11-28T13:13:57.331Z  WARN 79 --- [           main] .s.c.o.l.FeignBlockingLoadBalancerClient : Load balancer does not contain an instance for the service book-service
+#27 21.81 2026-11-28T13:13:57.335Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign POST book-service /api/copies/1/return -> instance=book-service-2
+#27 21.82 2026-11-28T13:13:57.343Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign GET reader-service /api/readers/1 -> active=true
+#27 21.82 2026-11-28T13:13:57.343Z  WARN 79 --- [           main] o.s.c.l.core.RoundRobinLoadBalancer      : No servers available for service: book-service
+#27 21.82 2026-11-28T13:13:57.343Z  WARN 79 --- [           main] .s.c.o.l.FeignBlockingLoadBalancerClient : Load balancer does not contain an instance for the service book-service
+#27 21.83 2026-11-28T13:13:57.350Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign GET reader-service /api/readers/1 -> active=true
+#27 21.83 2026-11-28T13:13:57.356Z  INFO 79 --- [           main] c.zjgsu.wch.loan.service.LibraryClient   : Feign GET reader-service /api/readers/1 -> active=false
+#27 21.84 2026-11-28T13:13:57.361Z  WARN 79 --- [           main] o.s.c.l.core.RoundRobinLoadBalancer      : No servers available for service: reader-service
+#27 21.84 2026-11-28T13:13:57.361Z  WARN 79 --- [           main] .s.c.o.l.FeignBlockingLoadBalancerClient : Load balancer does not contain an instance for the service reader-service
+#27 21.85 [INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.219 s -- in com.zjgsu.wch.loan.LoanServiceTest
+#27 22.22 [INFO] 
+#27 22.22 [INFO] Results:
+#27 22.22 [INFO] 
+#27 22.22 [INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+#27 22.22 [INFO] 
+#27 22.22 [INFO] 
+#27 22.22 [INFO] --- jar:3.4.2:jar (default-jar) @ loan-service ---
+#27 22.29 [INFO] Building jar: /build/target/loan-service-0.0.1-SNAPSHOT.jar
+#27 22.30 [INFO] 
+#27 22.30 [INFO] --- spring-boot:4.0.8:repackage (repackage) @ loan-service ---
+#27 22.50 [INFO] Replacing main artifact /build/target/loan-service-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#27 22.50 [INFO] The original artifact has been renamed to /build/target/loan-service-0.0.1-SNAPSHOT.jar.original
+#27 22.50 [INFO] ------------------------------------------------------------------------
+#27 22.50 [INFO] BUILD SUCCESS
+#27 22.50 [INFO] ------------------------------------------------------------------------
+#27 22.50 [INFO] Total time:  6.448 s
+#27 22.50 [INFO] Finished at: 2026-11-28T13:13:58Z
+#27 22.50 [INFO] ------------------------------------------------------------------------
+#27 DONE 22.6s
+
+#38 [loan-service stage-1 3/3] COPY --from=build /build/target/*.jar app.jar
+#38 DONE 0.1s
+
+#31 [gateway-service build 5/5] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B package
+#31 ...
+
+#39 [loan-service] exporting to image
+#39 exporting layers
+#39 exporting layers 1.7s done
+#39 exporting manifest sha256:d6f4a6b01587063e542a28d2cae6464c2a3954f2eaf08b399e3934fc6f8ea102 0.0s done
+#39 exporting config sha256:45d0c068b27766feb4b8c63c23489e1e2c88ecb3cefa802daeb2b55ee5ed4ce7 done
+#39 exporting attestation manifest sha256:a52d8b191712e42682da5be7dc36871ee5ad22348b6c07a83cca61c1a87fc2ed 0.0s done
+#39 exporting manifest list sha256:f734aa69102dc800309fdfe8729f55883e28f927777376e48931644bfc689bd2 done
+#39 naming to docker.io/library/library-loan:week10 done
+#39 unpacking to docker.io/library/library-loan:week10
+#39 unpacking to docker.io/library/library-loan:week10 0.3s done
+#39 DONE 2.1s
+
+#40 [loan-service] resolving provenance for metadata file
+#40 DONE 0.0s
+
+#31 [gateway-service build 5/5] RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B package
+#31 23.28 [INFO] Scanning for projects...
+#31 23.38 [INFO] 
+#31 23.38 [INFO] -------------------< com.zjgsu.wch:gateway-service >--------------------
+#31 23.38 [INFO] Building gateway-service 0.0.1-SNAPSHOT
+#31 23.38 [INFO]   from pom.xml
+#31 23.38 [INFO] --------------------------------[ jar ]---------------------------------
+#31 23.61 [INFO] 
+#31 23.61 [INFO] --- resources:3.3.1:resources (default-resources) @ gateway-service ---
+#31 23.67 [INFO] Copying 1 resource from src/main/resources to target/classes
+#31 23.68 [INFO] Copying 0 resource from src/main/resources to target/classes
+#31 23.68 [INFO] 
+#31 23.68 [INFO] --- compiler:3.14.1:compile (default-compile) @ gateway-service ---
+#31 23.71 [INFO] Recompiling the module because of changed source code.
+#31 23.71 [INFO] Compiling 4 source files with javac [debug parameters release 25] to target/classes
+#31 24.08 [INFO] 
+#31 24.08 [INFO] --- resources:3.3.1:testResources (default-testResources) @ gateway-service ---
+#31 24.08 [INFO] Copying 1 resource from src/test/resources to target/test-classes
+#31 24.08 [INFO] 
+#31 24.08 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ gateway-service ---
+#31 24.09 [INFO] Recompiling the module because of changed dependency.
+#31 24.09 [INFO] Compiling 1 source file with javac [debug parameters release 25] to target/test-classes
+#31 24.27 [INFO] 
+#31 24.27 [INFO] --- surefire:3.5.6:test (default-test) @ gateway-service ---
+#31 24.31 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+#31 24.32 [INFO] 
+#31 24.32 [INFO] -------------------------------------------------------
+#31 24.32 [INFO]  T E S T S
+#31 24.32 [INFO] -------------------------------------------------------
+#31 24.71 [INFO] Running com.zjgsu.wch.gateway.GatewaySecurityTest
+#31 24.86 13:14:00.335 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zjgsu.wch.gateway.GatewaySecurityTest]: GatewaySecurityTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#31 24.96 13:14:00.386 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zjgsu.wch.gateway.GatewayApplication for test class com.zjgsu.wch.gateway.GatewaySecurityTest
+#31 24.96 13:14:00.431 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.zjgsu.wch.gateway.GatewaySecurityTest]: GatewaySecurityTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#31 24.96 13:14:00.432 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.zjgsu.wch.gateway.GatewayApplication for test class com.zjgsu.wch.gateway.GatewaySecurityTest
+#31 25.26 13:14:00.775 [main] INFO com.alibaba.nacos.plugin.auth.spi.client.ClientAuthPluginManager -- [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.impl.NacosClientAuthServiceImpl success.
+#31 25.26 13:14:00.775 [main] INFO com.alibaba.nacos.plugin.auth.spi.client.ClientAuthPluginManager -- [ClientAuthPluginManager] Load ClientAuthService com.alibaba.nacos.client.auth.ram.RamClientAuthServiceImpl success.
+#31 25.32 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+#31 25.32 WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.alibaba.nacos.shaded.com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/root/.m2/repository/com/alibaba/nacos/nacos-client/3.1.1/nacos-client-3.1.1.jar)
+#31 25.32 WARNING: Please consider reporting this to the maintainers of class com.alibaba.nacos.shaded.com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+#31 25.32 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+#31 26.49 
+#31 26.49   .   ____          _            __ _ _
+#31 26.49  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#31 26.49 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#31 26.49  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#31 26.49   '  |____| .__|_| |_|_| |_\__, | / / / /
+#31 26.49  =========|_|==============|___/=/_/_/_/
+#31 26.49 
+#31 26.49  :: Spring Boot ::                (v4.0.8)
+#31 26.49 
+#31 26.49 2026-11-28T13:14:01.996Z  INFO 79 --- [gateway-service] [           main] c.zjgsu.wch.gateway.GatewaySecurityTest  : Starting GatewaySecurityTest using Java 25.0.4.1 with PID 79 (started by root in /build)
+#31 26.49 2026-11-28T13:14:01.996Z  INFO 79 --- [gateway-service] [           main] c.zjgsu.wch.gateway.GatewaySecurityTest  : The following 1 profile is active: "test"
+#31 26.49 2026-11-28T13:14:02.006Z  WARN 79 --- [gateway-service] [           main] c.a.c.n.c.NacosConfigDataLoader          : [Nacos Config] config[dataId=gateway-service.yaml, group=LIBRARY_GROUP] is empty
+#31 26.49 2026-11-28T13:14:02.007Z  WARN 79 --- [gateway-service] [           main] c.a.c.n.c.NacosConfigDataLoader          : [Nacos Config] config[dataId=library-common.yaml, group=LIBRARY_GROUP] is empty
+#31 26.59 2026-11-28T13:14:02.100Z  INFO 79 --- [gateway-service] [remote.worker.1] c.a.n.c.remote.client.grpc.GrpcClient    : grpc client connection server: localhost ip, serverPort: 19848, grpcTslConfig: {"enableTls":false,"mutualAuthEnable":false,"trustAll":true}
+#31 26.59 2026-11-28T13:14:02.101Z ERROR 79 --- [gateway-service] [remote.worker.1] c.a.n.c.remote.client.grpc.GrpcClient    : Server check fail, please check server localhost, port 19848 is available, error ={}
+#31 26.59 
+#31 26.59 java.util.concurrent.ExecutionException: com.alibaba.nacos.shaded.io.grpc.StatusRuntimeException: UNAVAILABLE: io exception
+#31 26.59 	at com.alibaba.nacos.shaded.com.google.common.util.concurrent.AbstractFuture.getDoneValue(AbstractFuture.java:596) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.com.google.common.util.concurrent.AbstractFuture.get(AbstractFuture.java:471) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.common.remote.client.grpc.GrpcClient.serverCheck(GrpcClient.java:234) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.common.remote.client.grpc.GrpcClient.connectToServer(GrpcClient.java:346) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.common.remote.client.RpcClient.reconnect(RpcClient.java:504) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.common.remote.client.RpcClient.lambda$start$1(RpcClient.java:330) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) ~[na:na]
+#31 26.59 	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) ~[na:na]
+#31 26.59 	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) ~[na:na]
+#31 26.59 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+#31 26.59 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]
+#31 26.59 	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+#31 26.59 Caused by: com.alibaba.nacos.shaded.io.grpc.StatusRuntimeException: UNAVAILABLE: io exception
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.Status.asRuntimeException(Status.java:532) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.stub.ClientCalls$UnaryStreamToFuture.onClose(ClientCalls.java:638) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.internal.DelayedClientCall$DelayedListener$3.run(DelayedClientCall.java:487) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.internal.DelayedClientCall$DelayedListener.delayOrExecute(DelayedClientCall.java:451) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.internal.DelayedClientCall$DelayedListener.onClose(DelayedClientCall.java:484) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl.closeObserver(ClientCallImpl.java:565) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl.access$100(ClientCallImpl.java:72) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInternal(ClientCallImpl.java:733) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInContext(ClientCallImpl.java:714) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	... 3 common frames omitted
+#31 26.59 Caused by: com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused (connect failed): localhost/[0:0:0:0:0:0:0:1]:19848
+#31 26.59 Caused by: java.net.ConnectException: Connection refused (connect failed)
+#31 26.59 	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[na:na]
+#31 26.59 	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:639) ~[na:na]
+#31 26.59 	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:1046) ~[na:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.socket.nio.NioSocketChannel.doFinishConnect(NioSocketChannel.java:336) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.AbstractNioChannel$AbstractNioUnsafe.finishConnect(AbstractNioChannel.java:339) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:784) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:732) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:658) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[nacos-client-3.1.1.jar:na]
+#31 26.59 	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+#31 26.59 
+#31 26.59 2026-11-28T13:14:02.102Z  INFO 79 --- [gateway-service] [remote.worker.1] com.alibaba.nacos.common.remote.client   : [f89441c7-25c9-499e-82c6-372b578c1aa8_config-0] Fail to connect server, after trying 4 times, last try server is {serverIp = 'localhost', server main port = 18848}, error = unknown
+#31 26.79 2026-11-28T13:14:02.295Z  INFO 79 --- [gateway-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=5952fdb6-d8e0-3898-924b-57afac6777c3
+#31 26.79 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+#31 26.94 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+#31 26.99 WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+#31 26.99 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+#31 26.99 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+#31 26.99 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+#31 27.10 2026-11-28T13:14:02.603Z  INFO 79 --- [gateway-service] [remote.worker.1] c.a.n.c.remote.client.grpc.GrpcClient    : grpc client connection server: localhost ip, serverPort: 19848, grpcTslConfig: {"enableTls":false,"mutualAuthEnable":false,"trustAll":true}
+#31 27.10 2026-11-28T13:14:02.605Z ERROR 79 --- [gateway-service] [remote.worker.1] c.a.n.c.remote.client.grpc.GrpcClient    : Server check fail, please check server localhost, port 19848 is available, error ={}
+#31 27.10 
+#31 27.10 java.util.concurrent.ExecutionException: com.alibaba.nacos.shaded.io.grpc.StatusRuntimeException: UNAVAILABLE: io exception
+#31 27.10 	at com.alibaba.nacos.shaded.com.google.common.util.concurrent.AbstractFuture.getDoneValue(AbstractFuture.java:596) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.com.google.common.util.concurrent.AbstractFuture.get(AbstractFuture.java:471) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.common.remote.client.grpc.GrpcClient.serverCheck(GrpcClient.java:234) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.common.remote.client.grpc.GrpcClient.connectToServer(GrpcClient.java:346) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.common.remote.client.RpcClient.reconnect(RpcClient.java:504) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.common.remote.client.RpcClient.lambda$start$1(RpcClient.java:330) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) ~[na:na]
+#31 27.10 	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) ~[na:na]
+#31 27.10 	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) ~[na:na]
+#31 27.10 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+#31 27.10 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]
+#31 27.10 	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+#31 27.10 Caused by: com.alibaba.nacos.shaded.io.grpc.StatusRuntimeException: UNAVAILABLE: io exception
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.Status.asRuntimeException(Status.java:532) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.stub.ClientCalls$UnaryStreamToFuture.onClose(ClientCalls.java:638) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.internal.DelayedClientCall$DelayedListener$3.run(DelayedClientCall.java:487) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.internal.DelayedClientCall$DelayedListener.delayOrExecute(DelayedClientCall.java:451) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.internal.DelayedClientCall$DelayedListener.onClose(DelayedClientCall.java:484) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl.closeObserver(ClientCallImpl.java:565) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl.access$100(ClientCallImpl.java:72) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInternal(ClientCallImpl.java:733) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInContext(ClientCallImpl.java:714) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	... 3 common frames omitted
+#31 27.10 Caused by: com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused (connect failed): localhost/[0:0:0:0:0:0:0:1]:19848
+#31 27.10 Caused by: java.net.ConnectException: Connection refused (connect failed)
+#31 27.10 	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[na:na]
+#31 27.10 	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:639) ~[na:na]
+#31 27.10 	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:1046) ~[na:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.socket.nio.NioSocketChannel.doFinishConnect(NioSocketChannel.java:336) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.AbstractNioChannel$AbstractNioUnsafe.finishConnect(AbstractNioChannel.java:339) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:784) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:732) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:658) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[nacos-client-3.1.1.jar:na]
+#31 27.10 	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+#31 27.10 
+#31 27.10 2026-11-28T13:14:02.606Z  INFO 79 --- [gateway-service] [remote.worker.1] com.alibaba.nacos.common.remote.client   : [f89441c7-25c9-499e-82c6-372b578c1aa8_config-0] Fail to connect server, after trying 5 times, last try server is {serverIp = 'localhost', server main port = 18848}, error = unknown
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [After]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Before]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Between]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Cookie]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Header]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Host]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Method]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Path]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Query]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [ReadBody]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [RemoteAddr]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Version]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [XForwardedRemoteAddr]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Weight]
+#31 27.40 2026-11-28T13:14:02.916Z  INFO 79 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [CloudFoundryRouteService]
+#31 27.50 2026-11-28T13:14:02.989Z  INFO 79 --- [gateway-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+#31 27.56 WARNING: A restricted method in java.lang.System has been called
+#31 27.56 WARNING: java.lang.System::loadLibrary has been called by io.netty.util.internal.NativeLibraryUtil in an unnamed module (file:/root/.m2/repository/io/netty/netty-common/4.2.17.Final/netty-common-4.2.17.Final.jar)
+#31 27.56 WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+#31 27.56 WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+#31 27.56 
+#31 27.60 2026-11-28T13:14:03.110Z  INFO 79 --- [gateway-service] [           main] o.s.boot.reactor.netty.NettyWebServer    : Netty started on port 35819 (http)
+#31 27.61 2026-11-28T13:14:03.131Z  INFO 79 --- [gateway-service] [           main] c.zjgsu.wch.gateway.GatewaySecurityTest  : Started GatewaySecurityTest in 2.511 seconds (process running for 3.25)
+#31 27.70 2026-11-28T13:14:03.208Z  INFO 79 --- [gateway-service] [remote.worker.1] c.a.n.c.remote.client.grpc.GrpcClient    : grpc client connection server: localhost ip, serverPort: 19848, grpcTslConfig: {"enableTls":false,"mutualAuthEnable":false,"trustAll":true}
+#31 27.70 2026-11-28T13:14:03.210Z ERROR 79 --- [gateway-service] [remote.worker.1] c.a.n.c.remote.client.grpc.GrpcClient    : Server check fail, please check server localhost, port 19848 is available, error ={}
+#31 27.70 
+#31 27.70 java.util.concurrent.ExecutionException: com.alibaba.nacos.shaded.io.grpc.StatusRuntimeException: UNAVAILABLE: io exception
+#31 27.70 	at com.alibaba.nacos.shaded.com.google.common.util.concurrent.AbstractFuture.getDoneValue(AbstractFuture.java:596) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.com.google.common.util.concurrent.AbstractFuture.get(AbstractFuture.java:471) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.common.remote.client.grpc.GrpcClient.serverCheck(GrpcClient.java:234) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.common.remote.client.grpc.GrpcClient.connectToServer(GrpcClient.java:346) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.common.remote.client.RpcClient.reconnect(RpcClient.java:504) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.common.remote.client.RpcClient.lambda$start$1(RpcClient.java:330) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545) ~[na:na]
+#31 27.70 	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:328) ~[na:na]
+#31 27.70 	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:309) ~[na:na]
+#31 27.70 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) ~[na:na]
+#31 27.70 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) ~[na:na]
+#31 27.70 	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+#31 27.70 Caused by: com.alibaba.nacos.shaded.io.grpc.StatusRuntimeException: UNAVAILABLE: io exception
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.Status.asRuntimeException(Status.java:532) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.stub.ClientCalls$UnaryStreamToFuture.onClose(ClientCalls.java:638) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.internal.DelayedClientCall$DelayedListener$3.run(DelayedClientCall.java:487) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.internal.DelayedClientCall$DelayedListener.delayOrExecute(DelayedClientCall.java:451) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.internal.DelayedClientCall$DelayedListener.onClose(DelayedClientCall.java:484) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl.closeObserver(ClientCallImpl.java:565) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl.access$100(ClientCallImpl.java:72) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInternal(ClientCallImpl.java:733) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInContext(ClientCallImpl.java:714) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	... 3 common frames omitted
+#31 27.70 Caused by: com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused (connect failed): localhost/[0:0:0:0:0:0:0:1]:19848
+#31 27.70 Caused by: java.net.ConnectException: Connection refused (connect failed)
+#31 27.70 	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[na:na]
+#31 27.70 	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:639) ~[na:na]
+#31 27.70 	at java.base/sun.nio.ch.SocketChannelImpl.finishConnect(SocketChannelImpl.java:1046) ~[na:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.socket.nio.NioSocketChannel.doFinishConnect(NioSocketChannel.java:336) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.AbstractNioChannel$AbstractNioUnsafe.finishConnect(AbstractNioChannel.java:339) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:784) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:732) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:658) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at com.alibaba.nacos.shaded.io.grpc.netty.shaded.io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30) ~[nacos-client-3.1.1.jar:na]
+#31 27.70 	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+#31 27.70 
+#31 27.70 2026-11-28T13:14:03.210Z  INFO 79 --- [gateway-service] [remote.worker.1] com.alibaba.nacos.common.remote.client   : [f89441c7-25c9-499e-82c6-372b578c1aa8_config-0] Fail to connect server, after trying 6 times, last try server is {serverIp = 'localhost', server main port = 18848}, error = unknown
+#31 27.80 2026-11-28T13:14:03.319Z  WARN 79 --- [gateway-service] [flux-http-nio-3] c.l.c.ServiceInstanceListSupplierBuilder : LoadBalancerCacheManager not available, returning delegate without caching.
+#31 27.90 2026-11-28T13:14:03.377Z  INFO 79 --- [gateway-service] [flux-http-nio-4] c.z.w.g.filter.JwtAuthGatewayFilter      : Gateway verified user=reader role=READER -> GET /api/books
+#31 27.90 2026-11-28T13:14:03.385Z  WARN 79 --- [gateway-service] [flux-http-nio-4] c.l.c.ServiceInstanceListSupplierBuilder : LoadBalancerCacheManager not available, returning delegate without caching.
+#31 27.90 2026-11-28T13:14:03.391Z  WARN 79 --- [gateway-service] [flux-http-nio-4] c.z.w.g.filter.JwtAuthGatewayFilter      : Gateway denied POST /api/books for user=reader role=READER
+#31 27.90 2026-11-28T13:14:03.393Z  WARN 79 --- [gateway-service] [flux-http-nio-4] c.z.w.g.filter.JwtAuthGatewayFilter      : Gateway denied GET /api/readers for user=reader role=READER
+#31 27.90 2026-11-28T13:14:03.395Z  WARN 79 --- [gateway-service] [flux-http-nio-4] c.z.w.g.filter.JwtAuthGatewayFilter      : Gateway denied POST /api/readers for user=reader role=READER
+#31 27.90 2026-11-28T13:14:03.396Z  WARN 79 --- [gateway-service] [flux-http-nio-4] c.z.w.g.filter.JwtAuthGatewayFilter      : Gateway denied GET /api/loans for user=reader role=READER
+#31 27.90 2026-11-28T13:14:03.397Z  INFO 79 --- [gateway-service] [flux-http-nio-4] c.z.w.g.filter.JwtAuthGatewayFilter      : Gateway verified user=admin role=ADMIN -> POST /api/books
+#31 27.90 2026-11-28T13:14:03.401Z  INFO 79 --- [gateway-service] [flux-http-nio-4] c.z.w.g.filter.JwtAuthGatewayFilter      : Gateway verified user=admin role=ADMIN -> GET /api/readers
+#31 27.90 2026-11-28T13:14:03.404Z  INFO 79 --- [gateway-service] [flux-http-nio-4] c.z.w.g.filter.JwtAuthGatewayFilter      : Gateway verified user=admin role=ADMIN -> POST /api/readers
+#31 27.90 2026-11-28T13:14:03.409Z  INFO 79 --- [gateway-service] [flux-http-nio-4] c.z.w.g.filter.JwtAuthGatewayFilter      : Gateway verified user=admin role=ADMIN -> GET /api/loans
+#31 27.90 2026-11-28T13:14:03.417Z  WARN 79 --- [gateway-service] [flux-http-nio-4] c.l.c.ServiceInstanceListSupplierBuilder : LoadBalancerCacheManager not available, returning delegate without caching.
+#31 27.91 [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.203 s -- in com.zjgsu.wch.gateway.GatewaySecurityTest
+#31 30.30 [INFO] 
+#31 30.30 [INFO] Results:
+#31 30.30 [INFO] 
+#31 30.30 [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+#31 30.30 [INFO] 
+#31 30.30 [INFO] 
+#31 30.30 [INFO] --- jar:3.4.2:jar (default-jar) @ gateway-service ---
+#31 30.38 [INFO] Building jar: /build/target/gateway-service-0.0.1-SNAPSHOT.jar
+#31 30.40 [INFO] 
+#31 30.40 [INFO] --- spring-boot:4.0.8:repackage (repackage) @ gateway-service ---
+#31 30.57 [INFO] Replacing main artifact /build/target/gateway-service-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#31 30.57 [INFO] The original artifact has been renamed to /build/target/gateway-service-0.0.1-SNAPSHOT.jar.original
+#31 30.57 [INFO] ------------------------------------------------------------------------
+#31 30.57 [INFO] BUILD SUCCESS
+#31 30.57 [INFO] ------------------------------------------------------------------------
+#31 30.58 [INFO] Total time:  7.301 s
+#31 30.58 [INFO] Finished at: 2026-11-28T13:14:06Z
+#31 30.58 [INFO] ------------------------------------------------------------------------
+#31 DONE 30.7s
+
+#41 [gateway-service stage-1 3/3] COPY --from=build /build/target/*.jar app.jar
+#41 DONE 0.1s
+
+#42 [gateway-service] exporting to image
+#42 exporting layers
+#42 exporting layers 1.1s done
+#42 exporting manifest sha256:1a2ec2b9c1cd9813300c08f539c4c5a22c7834992c6fdf9c324e14a9c2571d06 done
+#42 exporting config sha256:6a16cde18f0d311e25408c954b75eafcdedf1500e58af517a0454b361e6dc609 done
+#42 exporting attestation manifest sha256:a564d06b3cc7778ccd8e50ad4231debac03f3ea942444caa34340dce4f1b5cc2 done
+#42 exporting manifest list sha256:ed57f95e17c92400eb1465c48a19e4a79808ff150dccb9a6267f3851d64edb9c done
+#42 naming to docker.io/library/library-gateway:week10 done
+#42 unpacking to docker.io/library/library-gateway:week10
+#42 unpacking to docker.io/library/library-gateway:week10 0.2s done
+#42 DONE 1.3s
+
+#43 [gateway-service] resolving provenance for metadata file
+#43 DONE 0.0s
+ library-gateway:week10  Built
+ library-reader:week10  Built
+ library-book:week10  Built
+ library-loan:week10  Built

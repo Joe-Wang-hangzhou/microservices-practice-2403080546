@@ -1,0 +1,15 @@
+NACOS namespace=library-dev group=LIBRARY_GROUP
+READ {"service": "book-service", "namespace": "library-dev", "group": "LIBRARY_GROUP", "dataId": "book-service.yaml", "sharedConfig": "library-dev", "maximumPoolSize": 10, "library.stock-warning-threshold": 3}
+READ {"service": "reader-service", "namespace": "library-dev", "group": "LIBRARY_GROUP", "dataId": "reader-service.yaml", "sharedConfig": "library-dev", "maximumPoolSize": 10, "app.jwt.expiration-seconds": 3600}
+READ {"service": "loan-service", "namespace": "library-dev", "group": "LIBRARY_GROUP", "dataId": "loan-service.yaml", "sharedConfig": "library-dev", "maximumPoolSize": 10, "library.loan-days": 30}
+BORROW id=11 borrowedAt=2026-11-28 dueAt=2026-12-28 days=30
+PUBLISH library-dev/loan-service.yaml: loan-days 30 -> 14
+REFRESH {"service": "loan-service", "namespace": "library-dev", "group": "LIBRARY_GROUP", "dataId": "loan-service.yaml", "sharedConfig": "library-dev", "maximumPoolSize": 10, "library.loan-days": 14}
+BORROW id=13 borrowedAt=2026-11-28 dueAt=2026-12-12 days=14
+EXISTING LOAN: dueAt unchanged
+ISOLATION: library-test loan-days=7, unchanged
+ISOLATION: updating library-test did not change the running library-dev service
+NO RESTART: loan container=588cfc434dc4 startedAt=2026-11-28T13:15:06.739181753Z
+NO REBUILD: all 5 application container IDs, image IDs and start times unchanged
+RESTORED loan-days=30; demo loans returned
+ALL CONFIG CHECKS PASSED

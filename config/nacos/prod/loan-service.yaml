@@ -1,0 +1,14 @@
+library:
+  loan-days: 30
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 3000
+            logger-level: basic
+logging:
+  level:
+    com.zjgsu.wch.loan.client: DEBUG

@@ -1,5 +1,6 @@
 package com.zjgsu.wch.loan.service;
 
+import com.zjgsu.wch.loan.config.LoanPolicy;
 import com.zjgsu.wch.loan.exception.BusinessException;
 import com.zjgsu.wch.loan.model.Loan;
 import com.zjgsu.wch.loan.repository.LoanRepository;
@@ -14,16 +15,21 @@ import org.springframework.transaction.annotation.Transactional;
 public class LoanService {
     private final LoanRepository loans;
     private final LibraryClient client;
+    private final LoanPolicy policy;
 
-    public LoanService(LoanRepository loans, LibraryClient client) {
+    public LoanService(LoanRepository loans, LibraryClient client, LoanPolicy policy) {
         this.loans = loans;
         this.client = client;
+        this.policy = policy;
     }
 
     public Loan borrow(Long readerId, Long copyId) {
+        int days = policy.getDays();
         client.validateReader(readerId);
         client.borrowCopy(copyId);
-        return loans.save(new Loan(readerId, copyId));
+        Loan loan = new Loan(readerId, copyId);
+        loan.dueAt = loan.borrowedAt.plusDays(days);
+        return loans.save(loan);
     }
 
     public Loan returnBook(Long id) {

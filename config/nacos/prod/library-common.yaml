@@ -1,0 +1,10 @@
+app:
+  config-label: library-prod
+logging:
+  level:
+    root: WARN
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 2

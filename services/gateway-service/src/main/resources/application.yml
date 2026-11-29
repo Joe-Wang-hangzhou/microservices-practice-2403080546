@@ -1,15 +1,27 @@
 server:
   port: ${SERVER_PORT:8080}
 spring:
+  profiles:
+    active: ${APP_ENV:dev}
+  config:
+    import:
+      - "nacos:library-common.yaml?group=${NACOS_GROUP:LIBRARY_GROUP}&refreshEnabled=true"
+      - "nacos:${spring.application.name}.yaml?group=${NACOS_GROUP:LIBRARY_GROUP}&refreshEnabled=true"
   application:
     name: gateway-service
   cloud:
     nacos:
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:}
+        namespace: ${NACOS_NAMESPACE:library-${spring.profiles.active}}
+        group: ${NACOS_GROUP:LIBRARY_GROUP}
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
         username: ${NACOS_USERNAME:nacos}
         password: ${NACOS_PASSWORD:}
-        namespace: ${NACOS_NAMESPACE:}
+        namespace: ${NACOS_NAMESPACE:library-${spring.profiles.active}}
         group: ${NACOS_GROUP:LIBRARY_GROUP}
     loadbalancer:
       cache:

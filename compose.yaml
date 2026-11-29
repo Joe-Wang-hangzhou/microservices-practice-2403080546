@@ -29,7 +29,7 @@ services:
       retries: 40
       start_period: 30s
   gateway-service:
-    image: library-gateway:week09
+    image: library-gateway:week10
     build: ./services/gateway-service
     ports:
       - "${GATEWAY_PORT:-8080}:8080"
@@ -38,7 +38,8 @@ services:
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
       NACOS_PASSWORD: ${NACOS_PASSWORD:?Initialize Nacos with NACOS_PASSWORD from .env}
-      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      APP_ENV: ${APP_ENV:-dev}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-library-${APP_ENV:-dev}}
       NACOS_GROUP: ${NACOS_GROUP:-LIBRARY_GROUP}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       JWT_ISSUER: ${JWT_ISSUER:-library-reader-service}
@@ -64,7 +65,7 @@ services:
       retries: 30
       start_period: 30s
   reader-service:
-    image: library-reader:week09
+    image: library-reader:week10
     build: ./services/reader-service
     expose:
       - "8080"
@@ -73,14 +74,14 @@ services:
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
       NACOS_PASSWORD: ${NACOS_PASSWORD:?Initialize Nacos with NACOS_PASSWORD from .env}
-      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      APP_ENV: ${APP_ENV:-dev}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-library-${APP_ENV:-dev}}
       NACOS_GROUP: ${NACOS_GROUP:-LIBRARY_GROUP}
       DB_URL: jdbc:mysql://reader-db:3306/reader_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_USER: reader
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       JWT_ISSUER: ${JWT_ISSUER:-library-reader-service}
-      JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-3600}
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in .env}
     depends_on:
       nacos:
@@ -105,7 +106,7 @@ services:
       retries: 30
       start_period: 30s
   book-service:
-    image: library-book:week09
+    image: library-book:week10
     build: ./services/book-service
     expose:
       - "8080"
@@ -115,7 +116,8 @@ services:
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
       NACOS_PASSWORD: ${NACOS_PASSWORD:?Initialize Nacos with NACOS_PASSWORD from .env}
-      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      APP_ENV: ${APP_ENV:-dev}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-library-${APP_ENV:-dev}}
       NACOS_GROUP: ${NACOS_GROUP:-LIBRARY_GROUP}
       DB_URL: jdbc:mysql://book-db:3306/book_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_USER: book
@@ -128,7 +130,7 @@ services:
         condition: service_healthy
     networks: [backend]
   book-service-2:
-    image: library-book:week09-2
+    image: library-book:week10
     build: ./services/book-service
     expose:
       - "8080"
@@ -138,7 +140,8 @@ services:
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
       NACOS_PASSWORD: ${NACOS_PASSWORD:?Initialize Nacos with NACOS_PASSWORD from .env}
-      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      APP_ENV: ${APP_ENV:-dev}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-library-${APP_ENV:-dev}}
       NACOS_GROUP: ${NACOS_GROUP:-LIBRARY_GROUP}
       DB_URL: jdbc:mysql://book-db:3306/book_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_USER: book
@@ -167,7 +170,7 @@ services:
       retries: 30
       start_period: 30s
   loan-service:
-    image: library-loan:week09
+    image: library-loan:week10
     build: ./services/loan-service
     expose:
       - "8080"
@@ -176,13 +179,12 @@ services:
       NACOS_SERVER_ADDR: nacos:8848
       NACOS_USERNAME: ${NACOS_USERNAME:-nacos}
       NACOS_PASSWORD: ${NACOS_PASSWORD:?Initialize Nacos with NACOS_PASSWORD from .env}
-      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      APP_ENV: ${APP_ENV:-dev}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-library-${APP_ENV:-dev}}
       NACOS_GROUP: ${NACOS_GROUP:-LIBRARY_GROUP}
       DB_URL: jdbc:mysql://loan-db:3306/loan_db?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_USER: loan
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
-      CONNECT_TIMEOUT_MS: 2000
-      READ_TIMEOUT_MS: 3000
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Set INTERNAL_SERVICE_TOKEN in .env}
     depends_on:
       nacos:

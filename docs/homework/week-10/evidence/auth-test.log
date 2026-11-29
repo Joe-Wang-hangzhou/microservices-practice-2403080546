@@ -1,0 +1,80 @@
+NACOS namespace=library-dev group=LIBRARY_GROUP
+NACOS gateway-service [{"ip": "172.22.0.8", "port": 8080, "healthy": true, "enabled": true}]
+NACOS reader-service [{"ip": "172.22.0.9", "port": 8080, "healthy": true, "enabled": true}]
+NACOS book-service [{"ip": "172.22.0.7", "port": 8080, "healthy": true, "enabled": true}, {"ip": "172.22.0.10", "port": 8080, "healthy": true, "enabled": true}]
+NACOS loan-service [{"ip": "172.22.0.6", "port": 8080, "healthy": true, "enabled": true}]
+GET http://127.0.0.1:8080/api/health -> HTTP 200
+  Response: {"status": "UP", "service": "gateway-service"}
+GET http://127.0.0.1:8080/actuator/health -> HTTP 200
+  Response: {"groups": ["liveness", "readiness"], "status": "UP"}
+
+=== 1. 未登录访问受保护接口，应失败 (401) ===
+GET http://127.0.0.1:8080/api/books -> HTTP 401
+  Response: {"title": "Unauthorized", "status": 401, "detail": "未登录或缺少 Bearer Token", "instance": "/api/books"}
+GET http://127.0.0.1:8080/api/readers -> HTTP 401
+  Response: {"title": "Unauthorized", "status": 401, "detail": "未登录或缺少 Bearer Token", "instance": "/api/readers"}
+GET http://127.0.0.1:8080/api/loans -> HTTP 401
+  Response: {"title": "Unauthorized", "status": 401, "detail": "未登录或缺少 Bearer Token", "instance": "/api/loans"}
+GET http://127.0.0.1:8080/api/loans/my -> HTTP 401
+  Response: {"title": "Unauthorized", "status": 401, "detail": "未登录或缺少 Bearer Token", "instance": "/api/loans/my"}
+GET http://127.0.0.1:8080/api/books -> HTTP 401
+  Response: {"title": "Unauthorized", "status": 401, "detail": "未登录或缺少 Bearer Token", "instance": "/api/books"}
+
+=== 2. 登录获取 Token（含错误密码拒绝与新用户注册 BCrypt 存储） ===
+POST http://127.0.0.1:8080/api/auth/login -> HTTP 401
+  Response: {"detail": "用户名或密码错误", "instance": "/api/auth/login", "status": 401, "title": "Unauthorized"}
+POST http://127.0.0.1:8080/api/auth/login -> HTTP 200
+  Response: {"accessToken": "eyJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJsaWJyYXJ5LXJlYWRlci1zZXJ2aWNlIiwic3ViIjoiYWRtaW4iLCJ1aWQiOjgsInJvbGUiOiJBRE1JTiIsImlhdCI6MTc5NTg3MTc3MCwiZXhwIjoxNzk1ODc1MzcwfQ.<redacted>", "tokenType": "Bearer", "expiresIn": 3600, "user": {"id": 8, "name": "系统管理员", "username": "admin", "role": "ADMIN", "active": true}}
+POST http://127.0.0.1:8080/api/auth/login -> HTTP 200
+  Response: {"accessToken": "eyJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJsaWJyYXJ5LXJlYWRlci1zZXJ2aWNlIiwic3ViIjoicmVhZGVyIiwidWlkIjo5LCJyb2xlIjoiUkVBREVSIiwiaWF0IjoxNzk1ODcxNzcwLCJleHAiOjE3OTU4NzUzNzB9.<redacted>", "tokenType": "Bearer", "expiresIn": 3600, "user": {"id": 9, "name": "普通读者", "username": "reader", "role": "READER", "active": true}}
+POST http://127.0.0.1:8080/api/auth/register -> HTTP 201
+  Response: {"id": 12, "name": "第九周注册读者", "username": "w09_a9923034", "role": "READER", "active": true}
+POST http://127.0.0.1:8080/api/auth/login -> HTTP 200
+  Response: {"accessToken": "eyJhbGciOiJIUzUxMiJ9.eyJpc3MiOiJsaWJyYXJ5LXJlYWRlci1zZXJ2aWNlIiwic3ViIjoidzA5X2E5OTIzMDM0IiwidWlkIjoxMiwicm9sZSI6IlJFQURFUiIsImlhdCI6MTc5NTg3MTc3MCwiZXhwIjoxNzk1ODc1MzcwfQ.<redacted>", "tokenType": "Bearer", "expiresIn": 3600, "user": {"id": 12, "name": "第九周注册读者", "username": "w09_a9923034", "role": "READER", "active": true}}
+
+=== 3. 携带有效 Token 访问受保护接口，应成功（覆盖 4 条网关路由与跨服务借还） ===
+GET http://127.0.0.1:8080/api/auth/me -> HTTP 200
+  Response: {"id": 9, "name": "普通读者", "username": "reader", "role": "READER", "active": true}
+POST http://127.0.0.1:8080/api/books -> HTTP 201
+  Response: {"title": "API网关与JWT认证实践", "author": "王超浩", "isbn": "W09-1ba97a4733", "id": 13}
+GET http://127.0.0.1:8080/api/copies -> HTTP 200
+  Response: [{"id": 1, "bookId": 1, "borrowed": false}, {"id": 2, "bookId": 2, "borrowed": false}, {"id": 3, "bookId": 3, "borrowed": false}, "... (13 items total)"]
+GET http://127.0.0.1:8080/api/books -> HTTP 200
+  Response: [{"title": "微服务拆分实践", "author": "王超浩", "isbn": "W06-850af0ecee08", "id": 1}, {"title": "微服务拆分实践", "author": "王超浩", "isbn": "W06-4d3fb601fe00", "id": 2}, {"title": "服务注册与发现实践", "author": "王超浩", "isbn": "W07-52b282fad276", "id": 3}, "... (13 items total)"]
+GET http://127.0.0.1:8080/api/readers/9 -> HTTP 200
+  Response: {"id": 9, "name": "普通读者", "username": "reader", "role": "READER", "active": true}
+GET http://127.0.0.1:8080/api/readers -> HTTP 200
+  Response: [{"id": 1, "name": "王超浩", "username": null, "role": null, "active": true}, {"id": 2, "name": "王超浩", "username": null, "role": null, "active": true}, {"id": 3, "name": "王超浩", "username": null, "role": null, "active": true}, "... (12 items total)"]
+POST http://127.0.0.1:8080/api/loans -> HTTP 201
+  Response: {"readerId": 9, "copyId": 13, "borrowedAt": "2026-11-28", "dueAt": "2026-12-12", "id": 12, "returnedAt": null}
+  X-Book-Service-Instance: book-service-2
+GET http://127.0.0.1:8080/api/loans/my -> HTTP 200
+  Response: [{"readerId": 9, "copyId": 9, "borrowedAt": "2026-11-28", "dueAt": "2026-12-28", "id": 9, "returnedAt": "2026-11-28"}, {"readerId": 9, "copyId": 10, "borrowedAt": "2026-11-28", "dueAt": "2026-12-28", "id": 10, "returnedAt": "2026-11-28"}, {"readerId": 9, "copyId": 13, "borrowedAt": "2026-11-28", "dueAt": "2026-12-12", "id": 12, "returnedAt": null}]
+POST http://127.0.0.1:8080/api/loans/12/return -> HTTP 200
+  Response: {"readerId": 9, "copyId": 13, "borrowedAt": "2026-11-28", "dueAt": "2026-12-12", "id": 12, "returnedAt": "2026-11-28"}
+GET http://127.0.0.1:8080/api/loans -> HTTP 200
+  Response: [{"readerId": 1, "copyId": 1, "borrowedAt": "2026-10-27", "dueAt": "2026-11-26", "id": 1, "returnedAt": "2026-10-27"}, {"readerId": 2, "copyId": 2, "borrowedAt": "2026-10-27", "dueAt": "2026-11-26", "id": 2, "returnedAt": "2026-10-27"}, {"readerId": 3, "copyId": 3, "borrowedAt": "2026-11-28", "dueAt": "2026-12-28", "id": 3, "returnedAt": "2026-11-28"}, "... (13 items total)"]
+
+=== 4. 低权限 Token 越权、伪造头覆盖、篡改 Token 与防绕过校验，应失败 (403/401) ===
+POST http://127.0.0.1:8080/api/books -> HTTP 403
+  Response: {"title": "Forbidden", "status": 403, "detail": "权限不足，需要管理员角色", "instance": "/api/books"}
+POST http://127.0.0.1:8080/api/books -> HTTP 403
+  Response: {"title": "Forbidden", "status": 403, "detail": "权限不足，需要管理员角色", "instance": "/api/books"}
+GET http://127.0.0.1:8080/api/readers -> HTTP 403
+  Response: {"title": "Forbidden", "status": 403, "detail": "权限不足，需要管理员角色", "instance": "/api/readers"}
+POST http://127.0.0.1:8080/api/readers -> HTTP 403
+  Response: {"title": "Forbidden", "status": 403, "detail": "权限不足，需要管理员角色", "instance": "/api/readers"}
+GET http://127.0.0.1:8080/api/loans -> HTTP 403
+  Response: {"title": "Forbidden", "status": 403, "detail": "权限不足，需要管理员角色", "instance": "/api/loans"}
+GET http://127.0.0.1:8080/api/readers/8 -> HTTP 403
+  Response: {"detail": "无权访问其他读者信息", "instance": "/api/readers/8", "status": 403, "title": "Forbidden"}
+POST http://127.0.0.1:8080/api/loans -> HTTP 403
+  Response: {"detail": "普通读者只能为本人办理借阅", "instance": "/api/loans", "status": 403, "title": "Forbidden"}
+GET http://127.0.0.1:8080/api/books -> HTTP 401
+  Response: {"title": "Unauthorized", "status": 401, "detail": "令牌无效或已过期", "instance": "/api/books"}
+PORT ISOLATION OK: downstream services expose no host ports
+DIRECT BYPASS http://reader-service:8080/api/readers (spoofed headers, no internal token) -> HTTP 403
+DIRECT BYPASS http://book-service:8080/api/books (spoofed headers, no internal token) -> HTTP 403
+DIRECT BYPASS http://loan-service:8080/api/loans (spoofed headers, no internal token) -> HTTP 403
+
+ALL AUTH & GATEWAY CHECKS PASSED

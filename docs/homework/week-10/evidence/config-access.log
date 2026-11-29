@@ -1,0 +1,7 @@
+unauthenticated GET /api/books/config -> HTTP 401
+unauthenticated GET /api/readers/config -> HTTP 401
+unauthenticated GET /api/loans/config -> HTTP 401
+reader GET /api/books/config -> HTTP 403
+reader GET /api/readers/config -> HTTP 403
+reader GET /api/loans/config -> HTTP 403
+ALL CONFIG ACCESS CHECKS PASSED

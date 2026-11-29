@@ -1,0 +1,15 @@
+CREATED library-dev / LIBRARY_GROUP / book-service.yaml
+CREATED library-dev / LIBRARY_GROUP / gateway-service.yaml
+CREATED library-dev / LIBRARY_GROUP / library-common.yaml
+CREATED library-dev / LIBRARY_GROUP / loan-service.yaml
+CREATED library-dev / LIBRARY_GROUP / reader-service.yaml
+CREATED library-test / LIBRARY_GROUP / book-service.yaml
+CREATED library-test / LIBRARY_GROUP / gateway-service.yaml
+CREATED library-test / LIBRARY_GROUP / library-common.yaml
+CREATED library-test / LIBRARY_GROUP / loan-service.yaml
+CREATED library-test / LIBRARY_GROUP / reader-service.yaml
+CREATED library-prod / LIBRARY_GROUP / book-service.yaml
+CREATED library-prod / LIBRARY_GROUP / gateway-service.yaml
+CREATED library-prod / LIBRARY_GROUP / library-common.yaml
+CREATED library-prod / LIBRARY_GROUP / loan-service.yaml
+CREATED library-prod / LIBRARY_GROUP / reader-service.yaml

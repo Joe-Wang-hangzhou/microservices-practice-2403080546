@@ -26,10 +26,43 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cloud.client.DefaultServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
+import org.springframework.cloud.context.scope.refresh.RefreshScope;
+import org.springframework.core.env.ConfigurableEnvironment;
+import org.springframework.core.env.MapPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest
 class LoanServiceTest {
+    @Autowired
+    private ConfigurableEnvironment environment;
+
+    @Autowired
+    private RefreshScope refreshScope;
+
+    @Autowired
+    private LoanService configuredLoanService;
+
+    @Test
+    void refreshedLoanPeriodAppliesOnlyToNewLoans() {
+        String source = "loan-period-test";
+        try {
+            environment.getPropertySources().addFirst(new MapPropertySource(source,
+                    java.util.Map.of("library.loan-days", 7)));
+            refreshScope.refreshAll();
+            var first = configuredLoanService.borrow(1L, 1L);
+            assertThat(first.dueAt).isEqualTo(first.borrowedAt.plusDays(7));
+
+            environment.getPropertySources().replace(source, new MapPropertySource(source,
+                    java.util.Map.of("library.loan-days", 21)));
+            refreshScope.refreshAll();
+            var second = configuredLoanService.borrow(1L, 2L);
+            assertThat(second.dueAt).isEqualTo(second.borrowedAt.plusDays(21));
+            assertThat(configuredLoanService.find(first.id).dueAt).isEqualTo(first.dueAt);
+        } finally {
+            environment.getPropertySources().remove(source);
+            refreshScope.refreshAll();
+        }
+    }
     private static final ExecutorService SERVER_POOL = Executors.newCachedThreadPool();
     private static final HttpServer readerServer;
     private static final HttpServer bookServer1;

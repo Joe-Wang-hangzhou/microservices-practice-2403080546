@@ -1,0 +1,10 @@
+app:
+  config-label: library-dev
+logging:
+  level:
+    root: INFO
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
