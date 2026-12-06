@@ -1,6 +1,18 @@
 server:
   port: ${SERVER_PORT:18086}
 spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:library}
+    password: ${RABBITMQ_PASSWORD:library-local}
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-retries: 2
+          initial-interval: 1s
   profiles:
     active: ${APP_ENV:dev}
   config:

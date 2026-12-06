@@ -1,4 +1,8 @@
 spring:
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
   config:
     import: []
   cloud:
@@ -20,6 +24,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+management:
+  health:
+    rabbit:
+      enabled: false
 app:
   jwt:
     secret: test-jwt-secret-key-minimum-32-bytes-long

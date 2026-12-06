@@ -4,6 +4,8 @@ import com.zjgsu.wch.loan.config.LoanPolicy;
 import com.zjgsu.wch.loan.exception.BusinessException;
 import com.zjgsu.wch.loan.model.Loan;
 import com.zjgsu.wch.loan.repository.LoanRepository;
+import com.zjgsu.wch.loan.messaging.LoanCreated;
+import org.springframework.context.ApplicationEventPublisher;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -16,11 +18,14 @@ public class LoanService {
     private final LoanRepository loans;
     private final LibraryClient client;
     private final LoanPolicy policy;
+    private final ApplicationEventPublisher events;
 
-    public LoanService(LoanRepository loans, LibraryClient client, LoanPolicy policy) {
+    public LoanService(LoanRepository loans, LibraryClient client, LoanPolicy policy,
+                       ApplicationEventPublisher events) {
         this.loans = loans;
         this.client = client;
         this.policy = policy;
+        this.events = events;
     }
 
     public Loan borrow(Long readerId, Long copyId) {
@@ -29,7 +34,10 @@ public class LoanService {
         client.borrowCopy(copyId);
         Loan loan = new Loan(readerId, copyId);
         loan.dueAt = loan.borrowedAt.plusDays(days);
-        return loans.save(loan);
+        Loan saved = loans.save(loan);
+        events.publishEvent(new LoanCreated(java.util.UUID.randomUUID().toString(),
+                "LoanCreated", saved.id, saved.readerId, saved.copyId, saved.dueAt.toString()));
+        return saved;
     }
 
     public Loan returnBook(Long id) {

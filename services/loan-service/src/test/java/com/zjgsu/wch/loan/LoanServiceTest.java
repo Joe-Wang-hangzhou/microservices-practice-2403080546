@@ -33,6 +33,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest
 class LoanServiceTest {
+    @MockitoBean
+    private com.zjgsu.wch.loan.messaging.LoanEventPublisher loanEventPublisher;
     @Autowired
     private ConfigurableEnvironment environment;
 

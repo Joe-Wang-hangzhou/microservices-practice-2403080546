@@ -1,6 +1,12 @@
 server:
   port: ${SERVER_PORT:18088}
 spring:
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:library}
+    password: ${RABBITMQ_PASSWORD:library-local}
+    publisher-confirm-type: simple
   profiles:
     active: ${APP_ENV:dev}
   config:
