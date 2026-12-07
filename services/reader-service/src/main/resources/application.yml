@@ -49,6 +49,7 @@ management:
       exposure:
         include: health,info
 app:
+  instance-id: ${INSTANCE_ID:${HOSTNAME:reader-service-local}}
   jwt:
     secret: ${JWT_SECRET:}
     issuer: ${JWT_ISSUER:library-reader-service}
