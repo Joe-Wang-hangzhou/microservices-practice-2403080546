@@ -1,6 +1,48 @@
 # 图书借阅系统
 
-本项目是“微服务开发与实践”课程持续演进的图书借阅项目，沿用原仓库。当前已完成第十周 **配置管理与部署**：四个服务接入 Nacos Config，使用 dev/test/prod 命名空间隔离配置，并验证借阅期限动态刷新。保留第九周的统一网关、JWT、RBAC 和下游防绕过保护。
+本项目是“微服务开发与实践”课程持续演进的图书借阅项目，沿用原仓库。当前已完成第十二周 **服务扩容与数据一致性**：围绕 `reader-service` 验证多实例水平扩容、单实例停机故障切换与缩容后的共享数据库一致性，保留第十一周基于 RabbitMQ 的 **异步消息** 借阅提醒，以及第十周的 Nacos 配置管理与第九周的统一网关、JWT/RBAC 鉴权和下游防绕过保护。
+
+## 第十二周：服务扩容与数据一致性
+
+本周选择 `reader-service`（读者管理服务）作为无状态应用层水平扩容对象，所有读写请求统一经 `gateway-service`（`lb://reader-service`）基于 Nacos 动态服务发现分发，多实例共享同一个 `reader-db`（MySQL 8.4.11，`reader_db`，持久化卷 `reader_data`）。详细方案、实测数据与复盘见 [第十二周记录](docs/homework/week-12/index.md)。
+
+- **多实例配置与实例识别**：[compose.yaml](compose.yaml) 中 `reader-service` 不固定 `container_name`、不绑定宿主机端口（仅 `expose: ["8080"]`），也不写死 `INSTANCE_ID`；配合 [application.yml](services/reader-service/src/main/resources/application.yml) 中的 `app.instance-id`（默认取容器 `HOSTNAME`）与新增的 [InstanceIdentityFilter.java](services/reader-service/src/main/java/com/zjgsu/wch/reader/config/InstanceIdentityFilter.java)，自动在响应头返回 `X-Service-Instance` 并在 `/api/**` 请求时记录实例日志。
+- **四阶段自动化验证**：新增 [scripts/scaling-test.sh](scripts/scaling-test.sh)，依次验证单实例基线创建、扩容至 2 实例后的跨实例一致读取、停止原实例后的故障切换读写，以及恢复并缩容回 1 实例后的数据完整性。脚本不清空已有业务数据，使用 `W12-<8位随机标识>` 区分实验记录，不输出密码或 Token。
+
+```bash
+# 构建并水平扩容 reader-service 至 2 个实例，检查容器与 Nacos 注册实例
+docker compose up -d --build reader-service
+docker compose up -d --scale reader-service=2 --no-recreate
+docker compose ps reader-service reader-db gateway-service nacos
+python3 scripts/nacos_admin.py list
+
+# 运行第十二周四阶段扩容、停机故障切换与缩容端到端验证
+bash scripts/scaling-test.sh
+```
+
+## 第十一周：异步消息
+
+本周引入 RabbitMQ 实现借阅成功后的异步读者提醒，将借阅核心链路与提醒持久化解耦。事件结构与失败处理设计见 [异步消息设计说明](docs/messaging.md)，实测记录与截图见 [第十一周记录](docs/homework/week-11/index.md)。
+
+- **事件与消息拓扑**：`loan-service` 在借阅事务提交后通过 [LoanEventPublisher.java](services/loan-service/src/main/java/com/zjgsu/wch/loan/messaging/LoanEventPublisher.java)（`@TransactionalEventListener`）向持久化 Direct Exchange `library.loan.events` 发送 [LoanCreated.java](services/loan-service/src/main/java/com/zjgsu/wch/loan/messaging/LoanCreated.java)（Routing Key `loan.created`）；`reader-service` 通过 [LoanReminderConsumer.java](services/reader-service/src/main/java/com/zjgsu/wch/reader/messaging/LoanReminderConsumer.java) 消费持久化队列 `library.reader.loan-reminders` 并将提醒写入 `loan_reminder` 表，由 [LoanReminderController.java](services/reader-service/src/main/java/com/zjgsu/wch/reader/messaging/LoanReminderController.java) 提供 `GET /api/readers/{readerId}/reminders` 查询接口（沿用网关鉴权与角色权限校验）。
+- **Broker 与可靠性机制**：[compose.yaml](compose.yaml) 新增 `rabbitmq:4.3.6-management`（持久化卷 `rabbitmq_data`，AMQP `5672` 与管理端口 `15672` 仅绑定 `127.0.0.1`，管理界面 `http://127.0.0.1:15672`，凭据可通过 `RABBITMQ_USER` / `RABBITMQ_PASSWORD` 配置）。消息采用 JSON 与持久化投递并启用 publisher confirm；消费端以 `eventId` 去重，异常时最多重试 2 次（共处理 3 次），仍失败则经死信交换机 `library.loan.dead`（Routing Key `loan.failed`）进入失败队列 `library.reader.loan-reminders.failed`。
+
+```bash
+# 构建并启动全部服务（含 RabbitMQ）
+docker compose up -d --build
+docker compose ps
+
+# 运行第十一周异步消息端到端验证（登录、建书借阅、轮询校验提醒并归还演示借阅）
+bash scripts/message-test.sh
+
+# 查看生产与消费日志（LOAN_EVENT_SENT / LOAN_EVENT_CONSUMED）
+docker compose logs --since 5m loan-service reader-service | grep LOAN_EVENT
+
+# 运行相关服务单元测试（JDK 25）
+export JAVA_HOME=$(/usr/libexec/java_home -v 25)
+(cd services/loan-service && ./mvnw test)
+(cd services/reader-service && ./mvnw test)
+```
 
 ## 第十周：配置管理与部署
 
